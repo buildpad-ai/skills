@@ -4,5 +4,11 @@
     "kind": "new-file",
     "reason": "New skill add-notifications: the standard in-app notifications with a bell, an inbox with inline reply, recipient-only permissions, the notify service and hooks, and a daily digest.",
     "release": "v10.0.0"
+  },
+  {
+    "path": "add-notifications/SKILL.md",
+    "kind": "text",
+    "reason": "A new section before the steps, \"A project connected to Pigeon\": a project whose `communication` connector is connected uses add-pigeon-notifications (or migrate-notifications-to-pigeon when it has its own notifications) instead of building this module.",
+    "release": "unreleased"
   }
 ]

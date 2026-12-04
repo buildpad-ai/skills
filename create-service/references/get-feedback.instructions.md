@@ -1,27 +1,27 @@
 ````instructions
 ---
-name: Get Feedback API Reference
-description: How to embed the Get Feedback widget to collect bug reports, feature requests, ratings, and general feedback from a web application, once Get Feedback is connected via the Buildpad platform's Connectors page
+name: Chisel API Reference
+description: How to embed the Chisel widget to collect bug reports, feature requests, ratings, and general feedback from a web application, once Chisel is connected via the Buildpad platform's Connectors page
 applyTo: "**/*.{ts,tsx,js}"
 ---
 
-# Get Feedback, via the embeddable widget
+# Chisel, via the embeddable widget
 
-**Identity check — read this first if you arrived here from a user request like "add the Get Feedback widget" or "add a feedback button":** "Get Feedback" is the `displayName` of a specific connector on this project's Connectors page (`key: "get-feedback"` in `connectors[]`), not a generic phrase and not the unrelated third-party product "GetFeedback by Momentive." If `connectors[]` contains an entry with `key: "get-feedback"`, that is what the user means — proceed with this doc, do not ask the user to disambiguate between "third-party embed" vs. "custom-built feedback form" vs. "other." Only fall back to asking what they mean if `connectors[]` has no such entry (in which case: tell them to connect it on the Connectors page, or ask if they want a custom DaaS-collection-backed form instead — don't silently build the latter).
+**Identity check — read this first if you arrived here from a user request like "add the Chisel widget", "add the Get Feedback widget" or "add a feedback button":** "Chisel" is the `displayName` of a specific connector on this project's Connectors page (`key: "get-feedback"` in `connectors[]`). Its card read "Get Feedback" before it was renamed, and the provider key and the `GET_FEEDBACK_*` variable names keep that name, so a user who says "Get Feedback" means this connector: it is not a generic phrase and not the unrelated third-party product "GetFeedback by Momentive." If `connectors[]` contains an entry with `key: "get-feedback"`, that is what the user means — proceed with this doc, do not ask the user to disambiguate between "third-party embed" vs. "custom-built feedback form" vs. "other." Only fall back to asking what they mean if `connectors[]` has no such entry (in which case: tell them to connect it on the Connectors page, or ask if they want a custom DaaS-collection-backed form instead — don't silently build the latter).
 
-This doc assumes Get Feedback is already connected for this project (check `get_project_detail`'s `connectors[]` before writing any of this). Like Chocolate Factory, Get Feedback is **self-hosted per environment**, so it has no fixed `apiBaseUrl` — its base URL is one of its own env vars. `connectors[]` guarantees exactly two: `GET_FEEDBACK_API_KEY` and `GET_FEEDBACK_BASE_URL` — always read the exact names from `connectors[]`, don't hardcode them.
+This doc assumes Chisel is already connected for this project (check `get_project_detail`'s `connectors[]` before writing any of this). Like Chocolate Factory, Chisel is **self-hosted per environment**, so it has no fixed `apiBaseUrl` — its base URL is one of its own env vars. `connectors[]` guarantees exactly two: `GET_FEEDBACK_API_KEY` and `GET_FEEDBACK_BASE_URL` — always read the exact names from `connectors[]`, don't hardcode them.
 
-**What was provisioned for you:** connecting Get Feedback creates one dedicated *tenant* on the Get Feedback service for this Buildpad project, containing a feedback project named "Buildpad" whose widget API key is the `GET_FEEDBACK_API_KEY` credential. Submissions collected by the widget land in that tenant, and the user who connected it can log into the Get Feedback dashboard (the `GET_FEEDBACK_BASE_URL` origin) as its Tenant Admin to triage them — statuses, assignment, and comments all live there, not in this app.
+**What was provisioned for you:** connecting Chisel creates one dedicated *tenant* on the Chisel service for this Buildpad project, containing a feedback project named "Buildpad" whose widget API key is the `GET_FEEDBACK_API_KEY` credential. Submissions collected by the widget land in that tenant, and the user who connected it can log into the Chisel dashboard (the `GET_FEEDBACK_BASE_URL` origin) as its Tenant Admin to triage them — statuses, assignment, and comments all live there, not in this app.
 
 **The widget API key is publishable, not secret.** It identifies the feedback project (the service stores only a SHA-256 hash and rate-limits submissions per IP); it grants no read access to collected feedback. It is therefore fine for the key to appear in client-side markup — this is unlike `CHOCOLATE_FACTORY_API_KEY`, which must never reach the browser. Still avoid committing it: read it from an env var and render it into the page server-side.
 
 **Running locally (`pnpm dev`):** the `connectors[]` entry also carries `envVars` — the actual decrypted values, not just the names. Write them into `.env.local` (don't commit them) and restart `pnpm dev`.
 
-**Deploying:** connecting Get Feedback on the Connectors page only stores the credential in Buildpad — it does **not** push `GET_FEEDBACK_API_KEY`/`GET_FEEDBACK_BASE_URL` to the deployed app's Amplify environment. After adding the widget, push that same `envVars` map with `amplify_set_env_vars` and follow with `amplify_redeploy` (see the `amplify-env-vars` skill) — otherwise the code works locally but the deployed app has no value to read.
+**Deploying:** connecting Chisel on the Connectors page only stores the credential in Buildpad — it does **not** push `GET_FEEDBACK_API_KEY`/`GET_FEEDBACK_BASE_URL` to the deployed app's Amplify environment. After adding the widget, push that same `envVars` map with `amplify_set_env_vars` and follow with `amplify_redeploy` (see the `amplify-env-vars` skill) — otherwise the code works locally but the deployed app has no value to read.
 
 ## 1. Embed the widget (the common case)
 
-The widget is a self-contained IIFE bundle served by the Get Feedback deployment itself. It reads `data-api-key` off its own `<script>` tag, fetches this project's widget configuration (position, colour, button label, enabled feedback types), and renders a floating feedback button in a shadow root. No npm install, no SDK.
+The widget is a self-contained IIFE bundle served by the Chisel deployment itself. It reads `data-api-key` off its own `<script>` tag, fetches this project's widget configuration (position, colour, button label, enabled feedback types), and renders a floating feedback button in a shadow root. No npm install, no SDK.
 
 In a Next.js App Router app, add it via `next/script` in the root layout so every page gets the button. Render it in a Server Component so the env vars are read server-side and inlined into the HTML:
 
@@ -58,9 +58,9 @@ For a plain HTML page it's a single tag:
 
 That's the entire integration. The widget handles the form UI, optional screenshot capture, validation, and submission on its own. It also exposes a small global for programmatic control: `window.FeedbackWidget.open()` and `.close()` — useful for wiring a "Give feedback" item in your own nav instead of (or alongside) the floating button.
 
-**Widget appearance and enabled feedback types are configured on the Get Feedback dashboard** (the provisioned defaults: bottom-right position, `#0066CC`, "Feedback" label, all four types enabled, screenshots off). Don't build config UI for these in this app — direct the user to the dashboard.
+**Widget appearance and enabled feedback types are configured on the Chisel dashboard** (the provisioned defaults: bottom-right position, `#0066CC`, "Feedback" label, all four types enabled, screenshots off). Don't build config UI for these in this app — direct the user to the dashboard.
 
-**Avoiding overlap with another floating element (e.g. an existing chat bubble):** the widget's own on-screen position (corner, offset) is dashboard-configured, not something this app's code controls — grep the codebase first (`position: fixed`, `bottom-right`, common chat SDK names) to find what's already floating there, then either move *that* element's offset/z-index in its own code, or tell the user to change the Get Feedback widget's corner on the dashboard so the two no longer collide. Don't ask the user to identify their chat tool by name before checking the code yourself.
+**Avoiding overlap with another floating element (e.g. an existing chat bubble):** the widget's own on-screen position (corner, offset) is dashboard-configured, not something this app's code controls — grep the codebase first (`position: fixed`, `bottom-right`, common chat SDK names) to find what's already floating there, then either move *that* element's offset/z-index in its own code, or tell the user to change the Chisel widget's corner on the dashboard so the two no longer collide. Don't ask the user to identify their chat tool by name before checking the code yourself.
 
 **Suppressing the floating launcher button (menu-triggered feedback only):** `WidgetConfig` has no visibility flag — position is always one of the four corners, there is no "hidden" state and no dashboard toggle for it either. **Do not tell the user this requires a dashboard change; it doesn't exist there.** It's a legitimate in-app DOM workaround instead: the widget mounts a `<div id="feedback-widget-host">` on `document.body` with an **open** shadow root (`attachShadow({ mode: 'open' })`), so app code can reach into it. The launcher is `<button class="feedback-button">` inside that shadow root. One catch: the widget's own `closeForm()` resets the button back to `display: flex` whenever the form closes (including a close triggered from your menu-opened form), so a one-time hide isn't enough — watch it with a `MutationObserver` and re-hide on every change:
 
@@ -126,7 +126,7 @@ If the user explicitly wants a custom feedback form instead of the widget, the s
 
 - `feedback_type` is one of `bug_report | general_feedback | feature_request | rating`; `rating` (1–5) only applies when the type is `rating`.
 - `description` is required, max 2000 characters (HTML is stripped server-side).
-- There is no read API with this key — collected feedback is only visible in the Get Feedback dashboard.
+- There is no read API with this key — collected feedback is only visible in the Chisel dashboard.
 
-**None of this needs a DaaS custom service.** These are plain HTTPS calls to the Get Feedback deployment; make them from the browser (the key is publishable) or from a Next.js API route — not from the sandboxed custom-service runtime.
+**None of this needs a DaaS custom service.** These are plain HTTPS calls to the Chisel deployment; make them from the browser (the key is publishable) or from a Next.js API route — not from the sandboxed custom-service runtime.
 ````

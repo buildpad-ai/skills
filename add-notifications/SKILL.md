@@ -54,6 +54,15 @@ gaps before you change anything.
    folder; apply from there and commit any change you make. A hook edited live has no history.
 10. **Test with throwaway people and remove what you made.** See step 7.
 
+## A project connected to Pigeon
+
+Before step 1, call `get_project_detail` and read `connectors[]`. If it lists a connector whose
+`provider` is `communication` (its card on the Connectors page reads "Pigeon"), do not build this
+module. Pigeon then stores the notifications, the read state and each person's choice, and the app
+stores nothing: use [add-pigeon-notifications](../add-pigeon-notifications/SKILL.md), or
+[migrate-notifications-to-pigeon](../migrate-notifications-to-pigeon/SKILL.md) when the app already
+has its own notifications. If the project has no such connector, go on with the steps below.
+
 ## Steps
 
 ### 1. Audit and decide

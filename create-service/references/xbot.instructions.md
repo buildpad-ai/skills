@@ -27,7 +27,7 @@ applyTo: "**/*"
 
 ## Handing a problem to xBot (its signal API)
 
-A problem reaches xBot as a **signal**. Users' feedback reaches it on its own when the project's Get Feedback connector was set up by auto-provisioning. To send problems from this app's own code (an error handler, a support form, a monitoring hook), call xBot's signal API from a **server-side** route:
+A problem reaches xBot as a **signal**. Users' feedback reaches it on its own when the project's Chisel connector was set up by auto-provisioning. To send problems from this app's own code (an error handler, a support form, a monitoring hook), call xBot's signal API from a **server-side** route:
 
 - **Address:** `POST <xBot address>/api/v1/signals`. The xBot address is the xBot connector's `apiBaseUrl` in `connectors[]`.
 - **Key:** an xBot API key (`xbk_…`) that a member of the xBot factory creates for this app on xBot's **Integrations** page. Keep it in a server-only environment variable (for example `XBOT_SIGNAL_API_KEY`, not `NEXT_PUBLIC_…`), set on Amplify with `amplify_set_env_vars`. Never send it to the browser.

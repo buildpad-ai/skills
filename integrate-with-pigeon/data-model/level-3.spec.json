@@ -1,0 +1,27 @@
+{
+  "_about": "Pigeon data model, level 3 (threads answered from Cockpit). ADDITIVE: one unique field, may be empty, hidden and read-only in the admin screens, written only by the app. Repeat the entry for every collection whose rows are comments a person can write from Cockpit, replacing <comments> with its name. Add it before an operator ticks 'Thread actions' for the app. Guide: references/data-model.instructions.md.",
+  "level": 3,
+  "collections": [],
+  "addFields": [
+    {
+      "collection": "<comments>",
+      "fields": [
+        {
+          "field": "cockpit_action_id",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "readonly": true,
+            "note": "The Cockpit action that wrote this comment. A reply sent again with the same id finds this comment and makes no second one. Empty on comments made in the app."
+          },
+          "schema": {
+            "is_nullable": true,
+            "max_length": 36,
+            "is_unique": true
+          }
+        }
+      ]
+    }
+  ]
+}
