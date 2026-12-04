@@ -14,6 +14,82 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v13.0.0
+
+Pigeon, the Buildpad Communication Gateway, comes to the skills with four new skills and a connector
+guide, and the feedback connector is called Chisel. Install it with
+`npx skills add buildpad-ai/skills#v13.0.0`. It is a MAJOR release, because files that a Supabase
+project's agent reads change (see **Supabase projects** below). No skill is removed or renamed, and
+the "Establish the backend first" procedure stays at version 1.
+
+- **Pigeon (the `communication` connector):** four new skills, taken whole from `@xtremax/pigeon`
+  0.12.2, whose repository stays their source. They hold for both kinds of project.
+  - `integrate-with-pigeon`: the starting point. It works out which of three integration levels an
+    app needs (a bell only; the app's own notifications kept and sent to Pigeon; threads people read
+    and answer from Cockpit) and runs the matching skills in order.
+  - `add-pigeon-notifications`: a notification bell, panel, list and on/off preference from the
+    package, sending from server code, and consent.
+  - `migrate-notifications-to-pigeon`: moves an app that already has its own notifications onto
+    Pigeon without its people seeing a change. It keeps the app's bell, page, old notifications and
+    links, and keeps read state the same in both.
+  - `add-cockpit-threads`: people read and answer an app's threads from Cockpit (replies, mentions,
+    reactions, files, mark as done), through a thread detail sent with each notification and
+    Pigeon's signed thread requests.
+- **`create-service`:** a new connector guide, `references/communication.instructions.md`, for
+  sending email, WhatsApp and in-app notifications with `@xtremax/pigeon` and receiving Pigeon's
+  signed events.
+- **`add-notifications`:** a new section before the steps, "A project connected to Pigeon", sends a
+  project whose `communication` connector is connected to `add-pigeon-notifications`, or to
+  `migrate-notifications-to-pigeon` when it already has its own notifications.
+- **Chisel:** the feedback connector's card on the Buildpad platform reads "Chisel" (it read "Get
+  Feedback"). `create-service`'s `get-feedback` and `xbot` guides and `daas-platform` name it so,
+  and the `get-feedback` guide says a user who says "Get Feedback" means this connector. The
+  provider key `get-feedback`, the file name and the `GET_FEEDBACK_*` variables are unchanged.
+
+`@xtremax/pigeon` 0.12.2 is not on npm yet. The published 0.12.1 differs only in calling the
+connector's card "Communication".
+
+### Supabase projects
+
+These files change, each with its reason:
+
+- `add-notifications/SKILL.md` (text): a new section, "A project connected to Pigeon", sends a
+  project whose `communication` connector is connected to `add-pigeon-notifications`, or to
+  `migrate-notifications-to-pigeon`, instead of building this module.
+- `daas-platform/SKILL.md` (text): the third-party integrations row names the feedback widget's
+  connector Chisel, as its card now reads.
+- `create-service/references/get-feedback.instructions.md` (text): the product is named Chisel
+  throughout, and the identity check says the card was renamed from "Get Feedback". The provider
+  key, file name and variable names are unchanged.
+- `create-service/references/xbot.instructions.md` (text): the feedback connector is named Chisel.
+
+These files are new:
+
+- `create-service/references/communication.instructions.md` (new-file)
+- `integrate-with-pigeon/SKILL.md` (new-file)
+- `integrate-with-pigeon/data-model/level-1.spec.json` (new-file)
+- `integrate-with-pigeon/data-model/level-2.spec.json` (new-file)
+- `integrate-with-pigeon/data-model/level-3.spec.json` (new-file)
+- `integrate-with-pigeon/references/data-model.instructions.md` (new-file)
+- `add-pigeon-notifications/SKILL.md` (new-file)
+- `add-pigeon-notifications/references/consent.instructions.md` (new-file)
+- `add-pigeon-notifications/references/inbox-contract.instructions.md` (new-file)
+- `add-pigeon-notifications/references/thread-requests.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/SKILL.md` (new-file)
+- `migrate-notifications-to-pigeon/references/backend-scripts.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/references/combined-list.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/references/read-sync.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/references/rollout.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/references/sending.instructions.md` (new-file)
+- `migrate-notifications-to-pigeon/references/worked-example.instructions.md` (new-file)
+- `add-cockpit-threads/SKILL.md` (new-file)
+- `add-cockpit-threads/references/adapter.instructions.md` (new-file)
+- `add-cockpit-threads/references/go-live.instructions.md` (new-file)
+- `add-cockpit-threads/references/pictures-and-files.instructions.md` (new-file)
+- `add-cockpit-threads/references/thread-detail.instructions.md` (new-file)
+- `add-cockpit-threads/references/worked-examples.instructions.md` (new-file)
+- `add-cockpit-threads/scripts/send-thread-request.mjs` (new-file)
+
 ## v12.0.0
 
 The skills catch up with the Buildpad UI library and CLI 3.11.0. Install it with

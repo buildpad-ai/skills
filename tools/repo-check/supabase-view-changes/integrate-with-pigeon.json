@@ -3,30 +3,30 @@
     "path": "integrate-with-pigeon/SKILL.md",
     "kind": "new-file",
     "reason": "New skill integrate-with-pigeon, taken from @xtremax/pigeon 0.12.2: the starting point for connecting an app to Pigeon (the `communication` connector) and to Cockpit, which decides the integration level and which of Pigeon's skills apply.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "integrate-with-pigeon/data-model/level-1.spec.json",
     "kind": "new-file",
     "reason": "New file of the new skill integrate-with-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "integrate-with-pigeon/data-model/level-2.spec.json",
     "kind": "new-file",
     "reason": "New file of the new skill integrate-with-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "integrate-with-pigeon/data-model/level-3.spec.json",
     "kind": "new-file",
     "reason": "New file of the new skill integrate-with-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "integrate-with-pigeon/references/data-model.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill integrate-with-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   }
 ]

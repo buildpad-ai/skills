@@ -21,6 +21,6 @@
     "path": "daas-platform/SKILL.md",
     "kind": "text",
     "reason": "The third-party integrations row names the feedback widget and its self-hosted provider Chisel, as the connector's card now reads (it read \"Get Feedback\").",
-    "release": "unreleased"
+    "release": "v13.0.0"
   }
 ]

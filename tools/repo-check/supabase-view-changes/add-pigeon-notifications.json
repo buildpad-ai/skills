@@ -3,24 +3,24 @@
     "path": "add-pigeon-notifications/SKILL.md",
     "kind": "new-file",
     "reason": "New skill add-pigeon-notifications, taken from @xtremax/pigeon 0.12.2: a notification bell, panel, list and preference from the package, and sending notifications through Pigeon, for a project whose `communication` connector is connected.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "add-pigeon-notifications/references/consent.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill add-pigeon-notifications, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "add-pigeon-notifications/references/inbox-contract.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill add-pigeon-notifications, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "add-pigeon-notifications/references/thread-requests.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill add-pigeon-notifications, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   }
 ]
