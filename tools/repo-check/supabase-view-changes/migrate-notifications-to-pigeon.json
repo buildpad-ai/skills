@@ -3,42 +3,42 @@
     "path": "migrate-notifications-to-pigeon/SKILL.md",
     "kind": "new-file",
     "reason": "New skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2: move an app that already has its own in-app notifications onto Pigeon without the people who use it seeing a change.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/backend-scripts.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/combined-list.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/read-sync.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/rollout.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/sending.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   },
   {
     "path": "migrate-notifications-to-pigeon/references/worked-example.instructions.md",
     "kind": "new-file",
     "reason": "New file of the new skill migrate-notifications-to-pigeon, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
-    "release": "unreleased"
+    "release": "v13.0.0"
   }
 ]
