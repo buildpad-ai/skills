@@ -1,0 +1,6 @@
+{
+  "_about": "Pigeon data model, level 1 (Pigeon's bell only): nothing is added to the app's data. Pigeon keeps the notifications, their read state and the person's choice. Guide: references/data-model.instructions.md.",
+  "level": 1,
+  "collections": [],
+  "addFields": []
+}

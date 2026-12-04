@@ -1,0 +1,44 @@
+[
+  {
+    "path": "add-cockpit-threads/SKILL.md",
+    "kind": "new-file",
+    "reason": "New skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2: let people read and answer an app's threads from Cockpit by sending a thread detail with each Pigeon notification and answering Pigeon's signed thread requests.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/references/adapter.instructions.md",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/references/go-live.instructions.md",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/references/pictures-and-files.instructions.md",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/references/thread-detail.instructions.md",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/references/worked-examples.instructions.md",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  },
+  {
+    "path": "add-cockpit-threads/scripts/send-thread-request.mjs",
+    "kind": "new-file",
+    "reason": "New file of the new skill add-cockpit-threads, taken from @xtremax/pigeon 0.12.2, that its SKILL.md tells the agent to read or run.",
+    "release": "unreleased"
+  }
+]

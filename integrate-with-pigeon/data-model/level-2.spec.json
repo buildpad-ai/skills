@@ -1,0 +1,66 @@
+{
+  "_about": "Pigeon data model, level 2 (the app keeps its own notification rows). ADDITIVE: four fields, all may be empty, hidden and read-only in the admin screens, written only by the app. Repeat the entry for every collection whose rows become Pigeon notifications, replacing <notifications> with its name. Add them before the code that reads them is deployed, then run the one-time carry-over (pigeon_read_pending on every sent row already read). Guide: references/data-model.instructions.md.",
+  "level": 2,
+  "collections": [],
+  "addFields": [
+    {
+      "collection": "<notifications>",
+      "fields": [
+        {
+          "field": "pigeon_relayed_at",
+          "type": "timestamp",
+          "meta": {
+            "interface": "datetime",
+            "hidden": true,
+            "readonly": true,
+            "note": "When this row was sent to Pigeon. Empty: not sent yet. From then on Pigeon is the home of its read state, and the app's read column is a mirror."
+          },
+          "schema": {
+            "is_nullable": true
+          }
+        },
+        {
+          "field": "pigeon_item_id",
+          "type": "string",
+          "meta": {
+            "interface": "input",
+            "hidden": true,
+            "readonly": true,
+            "note": "The Pigeon inbox item paired with this row; marks go to Pigeon by this id. Emptied when Pigeon no longer holds the item."
+          },
+          "schema": {
+            "is_nullable": true,
+            "max_length": 64
+          }
+        },
+        {
+          "field": "pigeon_read_pending",
+          "type": "boolean",
+          "meta": {
+            "interface": "boolean",
+            "hidden": true,
+            "readonly": true,
+            "note": "Carry-over flag: read in the app while its Pigeon item could not be named. The next listing that pairs it tells Pigeon 'read' once and clears it."
+          },
+          "schema": {
+            "is_nullable": true,
+            "default_value": false
+          }
+        },
+        {
+          "field": "pigeon_read_changed_at",
+          "type": "timestamp",
+          "meta": {
+            "interface": "datetime",
+            "hidden": true,
+            "readonly": true,
+            "note": "When the read column was last set from Pigeon. A report older than this is ignored (newer-wins, written with the conditional write of one row)."
+          },
+          "schema": {
+            "is_nullable": true
+          }
+        }
+      ]
+    }
+  ]
+}

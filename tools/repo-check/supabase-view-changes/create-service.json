@@ -340,5 +340,23 @@
     "kind": "text",
     "reason": "Every page the Buildpad CLI scaffolds is under `app/[lang]/` since CLI 2.3: the root layout of a Buildpad app is `app/[lang]/layout.tsx`.",
     "release": "v12.0.0"
+  },
+  {
+    "path": "create-service/references/communication.instructions.md",
+    "kind": "new-file",
+    "reason": "New connector reference for Pigeon (the `communication` connector), taken from @xtremax/pigeon 0.12.2 and read when a project has that connector: sending email, WhatsApp and in-app notifications with the @xtremax/pigeon package, and receiving Pigeon's signed events.",
+    "release": "unreleased"
+  },
+  {
+    "path": "create-service/references/get-feedback.instructions.md",
+    "kind": "text",
+    "reason": "The connector's card on the Buildpad platform reads \"Chisel\" (it read \"Get Feedback\"), so the reference names the product Chisel throughout. Its identity check says the card was renamed and that a user who says \"Get Feedback\" means this connector. The provider key `get-feedback`, the file name and the `GET_FEEDBACK_*` variable names are unchanged.",
+    "release": "unreleased"
+  },
+  {
+    "path": "create-service/references/xbot.instructions.md",
+    "kind": "text",
+    "reason": "The feedback connector is named Chisel, as its card now reads (it read \"Get Feedback\").",
+    "release": "unreleased"
   }
 ]
