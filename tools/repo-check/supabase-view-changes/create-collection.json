@@ -16,5 +16,11 @@
     "kind": "text",
     "reason": "The workflow next step says `CollectionForm` renders `workflow_state` as the workflow button, instead of telling the agent to add `WorkflowButton`.",
     "release": "v12.0.0"
+  },
+  {
+    "path": "create-collection/SKILL.md",
+    "kind": "text",
+    "reason": "A mandatory step adds each created collection to NAV_ITEMS in components/layout/navigation.ts (href /content/<collection> without the locale prefix, idempotent by href), with a check that the list loads at /<lang>/content/<collection> and shows in the sidebar, because add content-routes adds no sidebar entry (BP-E6380E).",
+    "release": "unreleased"
   }
 ]

@@ -14,6 +14,24 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## Unreleased
+
+- **`create-collection`:** a new mandatory step adds each created collection to `NAV_ITEMS` in
+  `components/layout/navigation.ts` (`href` `/content/<collection>` without the locale prefix,
+  above the `buildpad:nav-insert` marker, never twice for the same `href`), because
+  `add content-routes` adds no sidebar entry and collections never appeared in the navigation
+  (BP-E6380E). A verification step opens `/<lang>/content/<collection>` signed in. On Engine
+  projects it explains 401 "No token provided" from content pages outside
+  `app/[lang]/(authenticated)/`: update content-routes with the latest CLI, or move the pages
+  under `(authenticated)/content/` and update their paths in `buildpad.json`.
+- **`debugging-and-error-recovery`:** the Engine triage tree gains that 401 "No token provided"
+  entry.
+
+### Supabase projects
+
+- `create-collection/SKILL.md`: the navigation step and its check, so collections appear in the
+  sidebar.
+
 ## v13.0.0
 
 Pigeon, the Buildpad Communication Gateway, comes to the skills with four new skills and a connector
