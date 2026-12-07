@@ -14,7 +14,12 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
-## Unreleased
+## v14.0.0
+
+Collections made with `create-collection` now appear in the app's sidebar. Install it with
+`npx skills add buildpad-ai/skills#v14.0.0`. It is a MAJOR release, because an existing file that a
+Supabase project's agent reads changes (see **Supabase projects** below). No skill is added,
+removed or renamed, and the "Establish the backend first" procedure stays at version 1.
 
 - **`create-collection`:** a new mandatory step adds each created collection to `NAV_ITEMS` in
   `components/layout/navigation.ts` (`href` `/content/<collection>` without the locale prefix,
@@ -29,8 +34,13 @@ what a Supabase project's agent reads, with its reason.
 
 ### Supabase projects
 
-- `create-collection/SKILL.md`: the navigation step and its check, so collections appear in the
-  sidebar.
+This file changes, with its reason:
+
+- `create-collection/SKILL.md` (text): a mandatory step adds each created collection to `NAV_ITEMS`
+  in `components/layout/navigation.ts` (`href` `/content/<collection>` without the locale prefix,
+  never twice for the same `href`), with a check that the list loads at
+  `/<lang>/content/<collection>` and shows in the sidebar, because `add content-routes` adds no
+  sidebar entry (BP-E6380E).
 
 ## v13.0.0
 
