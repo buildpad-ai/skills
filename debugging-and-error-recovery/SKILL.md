@@ -185,6 +185,7 @@ Problem → Root Cause → Fix
 ```
 Problem → Root Cause → Fix
 ├── 401 TOKEN_INVALID or TOKEN_EXPIRED → Missing, expired or revoked access token → Sign in again; check that the server route forwards Authorization: Bearer
+├── 401 "No token provided" on /<lang>/content/* pages (empty list and sidebar) → The content pages sit outside app/[lang]/(authenticated)/, so no DaaSProvider passes the user's token → Update the module: npx @buildpad/cli@latest add content-routes --overwrite; or move app/[lang]/content/** under app/[lang]/(authenticated)/content/** (URLs unchanged) and update its paths in buildpad.json (see create-collection)
 ├── Sign-in refused with a valid password → The account holds no role in the project's tenant, or the sign-in names another tenant → Give the user a role in the Studio's Users module; check NEXT_PUBLIC_BUILDPAD_TENANT_ID
 ├── 403 FORBIDDEN_SCOPE → The request names a scope (X-Resource-Uri) where the user holds no role → Name a scope the user holds, or assign the user a role there
 ├── 403 MISSING_SCOPE → A request to a scoped collection named no scope → Send X-Resource-Uri with the scope's path

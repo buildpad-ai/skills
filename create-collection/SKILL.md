@@ -57,7 +57,7 @@ On an Engine project with Customer_Tenants collections, fields, relations, roles
 1. **Schema** — the collection and its fields, created through the Engine's API or MCP tools (an Engine project has no migration file)
 <!-- /buildpad-backend -->
 2. **API Routes** — `app/api/items/[name]/route.ts` + `[id]/route.ts`
-3. **Content Module Pages** — none per collection: the CLI's content module (`npx @buildpad/cli@latest add content-routes`) serves every collection at `app/[lang]/content/[collection]/page.tsx` (list) + `app/[lang]/content/[collection]/[id]/page.tsx` (form). Install it if `app/[lang]/content/` is missing. A page of your own for this collection (a dashboard, a custom view) goes under `app/[lang]/(authenticated)/[name]/`
+3. **Content Module Pages** — none per collection: the CLI's content module (`npx @buildpad/cli@latest add content-routes`) serves every collection at `app/[lang]/content/[collection]/page.tsx` (list) + `app/[lang]/content/[collection]/[id]/page.tsx` (form). Install it if `app/[lang]/content/` is missing, then add each collection to the sidebar (see [Add the Collection to the App's Navigation](#add-the-collection-to-the-apps-navigation-mandatory)). A page of your own for this collection (a dashboard, a custom view) goes under `app/[lang]/(authenticated)/[name]/`
 4. **Form** — Uses `CollectionForm` from Buildpad (NOT custom)
 5. **Layout** — `app/[lang]/content/layout.tsx` uses `ContentLayout` + `ContentNavigation` from Buildpad
 6. **API Tests** — `tests/api/[name].spec.ts`
@@ -350,6 +350,37 @@ All tests MUST pass before the collection is considered complete:
 - DELETE item (the Engine answers 204 with no body)
 - Page renders correctly
 - Navigation between list and detail
+<!-- /buildpad-backend -->
+
+## Add the Collection to the App's Navigation (MANDATORY)
+
+`add content-routes` adds no sidebar entry, so a collection that is not added here never appears in the app's navigation. After installing the content module, add one entry per collection you created to `NAV_ITEMS` in `components/layout/navigation.ts` (the file `AuthenticatedShell` reads), above the `// buildpad:nav-insert` marker line:
+
+```ts
+// components/layout/navigation.ts
+import { IconHome, IconDatabase } from "@tabler/icons-react";
+import type { NavItem } from "./AuthenticatedShell";
+
+export const NAV_ITEMS: NavItem[] = [
+  { label: "Home", labelKey: "app.nav.home", href: "/", icon: IconHome },
+  { label: "Projects", href: "/content/projects", icon: IconDatabase, section: "Content" },
+  // buildpad:nav-insert — installed route modules add entries above this line. Do not remove.
+];
+```
+
+- `href` is `/content/<collection>` **without** the locale prefix: the shell prefixes the active locale. Do not write `/[lang]/...` or `/en/...`.
+- `label` is the collection's display name; add `labelKey` (a `lib/i18n` dictionary path such as `app.nav.projects`) only if you also add that key to every dictionary. `icon` is any `@tabler/icons-react` icon (import it). `section` is optional and groups entries under a sidebar heading. `NavItem` has no permission field: the sidebar shows every entry, and the content page itself enforces the user's read permission.
+- Idempotent: before adding, look for an entry whose `href` is already `/content/<collection>`; if there is one, leave it. Never add a second entry for the same `href`, and never remove the marker line.
+
+### Verify
+
+Run the app, sign in, and open `/<lang>/content/<collection>` (for example `/en/content/projects`). The list loads, and the collection's entry appears in the sidebar and is marked active.
+<!-- buildpad-backend: engine -->
+
+If the list is empty and the browser's network tab shows the Engine answering **401 "No token provided"**, the content pages are rendered outside `app/[lang]/(authenticated)/`, whose layout is where `DaaSProvider` and `AuthenticatedShell` get the signed-in user's token. Content modules written by older CLI versions have this fault.
+
+- **Fix:** update the module with the latest CLI: `npx @buildpad/cli@latest add content-routes --overwrite` (its content layout sets up the provider itself).
+- **Manual workaround** (when you cannot update): move `app/[lang]/content/**` to `app/[lang]/(authenticated)/content/**`. A route group does not change the URL, so `/<lang>/content/<collection>` stays the same. Caveat: `buildpad.json` still records the old `app/[lang]/content/...` paths, so a later `add content-routes --overwrite` would write them again next to the moved files and give duplicate routes (Next.js fails the build). Either update those paths in `buildpad.json` to the new location, or do not run `--overwrite` for content-routes again.
 <!-- /buildpad-backend -->
 
 ## Post-Generation Validation (MANDATORY)
