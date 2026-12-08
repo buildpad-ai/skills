@@ -56,6 +56,8 @@ If roadmap contains `## Existing Spec Updates` or `## Direct Implementation Cand
 
 For each wave, dispatch all features in the wave as **parallel subagents** via the Agent tool.
 
+Parallel subagents would pick the same `sequence`, so assign it before the first wave: give each feature, in roadmap order, the highest `sequence` among existing `.kiro/specs/*/spec.json` plus 1, plus 2, and so on (starting at 1 if none has one). Never renumber existing specs.
+
 **For each feature in the wave**, dispatch a subagent with this prompt:
 
 ```
@@ -64,7 +66,7 @@ Create a complete specification for feature "{feature-name}".
 1. Read the brief at .kiro/specs/{feature-name}/brief.md for feature context
 2. Read the roadmap at .kiro/steering/roadmap.md for project context
 3. Execute the full spec pipeline. For each phase, read the corresponding skill's SKILL.md for complete instructions (templates, rules, review gates):
-   a. Initialize: Read .claude/skills/buildpad-spec-init/SKILL.md, then create spec.json and requirements.md
+   a. Initialize: Read .claude/skills/buildpad-spec-init/SKILL.md, then create spec.json and requirements.md, with `"sequence": {sequence}`
    b. Generate requirements: Read .claude/skills/buildpad-spec-requirements/SKILL.md, then follow its steps
    c. Generate design: Read .claude/skills/buildpad-spec-design/SKILL.md, then follow its steps
    d. Generate tasks: Read .claude/skills/buildpad-spec-tasks/SKILL.md, then follow its steps

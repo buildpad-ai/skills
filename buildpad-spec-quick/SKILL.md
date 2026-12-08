@@ -82,6 +82,7 @@ Execute these 4 phases in order:
    ```
    {{FEATURE_NAME}} → feature-name
    {{TIMESTAMP}} → current ISO 8601 timestamp (use `date -u +"%Y-%m-%dT%H:%M:%SZ"`)
+   {{SEQUENCE}} → highest `sequence` among existing .kiro/specs/*/spec.json + 1, or 1 if none (integer, no quotes; never renumber existing specs)
    {{PROJECT_DESCRIPTION}} → description
    en → language code (detect from user's input language, default to `en`)
    ```

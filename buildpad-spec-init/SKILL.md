@@ -23,9 +23,19 @@ Generate a unique feature name from the project description ($ARGUMENTS) and ini
    - Replace placeholders:
      - `{{FEATURE_NAME}}` → generated feature name
      - `{{TIMESTAMP}}` → current ISO 8601 timestamp
+     - `{{SEQUENCE}}` → the highest `sequence` among existing `.kiro/specs/*/spec.json`, plus 1 (or `1` if none has one). It is an integer, written without quotes. Never renumber existing specs.
      - `{{PROJECT_DESCRIPTION}}` → from brief.md if available, otherwise $ARGUMENTS
      - `en` → language code (detect from user's input language, default to `en`)
    - Write `spec.json` and `requirements.md` to spec directory
+
+## Numbering Existing Specs
+`sequence` (an integer, 1 or more, shown as `#N`) gives specs a stable order. If the project's specs have none, number them once in `created_at` order (ties by folder name), commit, and never renumber after that. From the repository root:
+
+```bash
+node -e 'const fs=require("fs"),p=require("path"),d=".kiro/specs";const s=fs.readdirSync(d).map(n=>({n,f:p.join(d,n,"spec.json")})).filter(x=>fs.existsSync(x.f)).map(x=>({...x,j:JSON.parse(fs.readFileSync(x.f,"utf8"))}));if(s.some(x=>x.j.sequence!=null))throw new Error("specs already numbered");s.sort((a,b)=>String(a.j.created_at).localeCompare(String(b.j.created_at))||a.n.localeCompare(b.n)).forEach((x,i)=>{const{feature_name,...r}=x.j;fs.writeFileSync(x.f,JSON.stringify(feature_name===undefined?{sequence:i+1,...r}:{feature_name,sequence:i+1,...r},null,2)+"\n")})'
+```
+
+It adds only `sequence` (after `feature_name`), keeps every other member and its order, and writes 2-space indent with a trailing newline. It refuses to run when any spec already has a `sequence`.
 
 ## Important Constraints
 - Do NOT generate requirements, design, or tasks. This skill only creates spec.json and requirements.md.

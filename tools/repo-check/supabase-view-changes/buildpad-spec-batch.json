@@ -1,0 +1,8 @@
+[
+  {
+    "path": "buildpad-spec-batch/SKILL.md",
+    "kind": "text",
+    "reason": "Each feature gets its spec.json sequence before the waves start, so parallel subagents never pick the same number.",
+    "release": "unreleased"
+  }
+]

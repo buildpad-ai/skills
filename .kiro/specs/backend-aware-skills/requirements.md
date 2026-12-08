@@ -732,11 +732,15 @@ NY 2, RW 9, RW+G 2, UC 20. The Counts line below is still kept as the record of 
 | `add-pigeon-notifications` | none | new skill, true for both kinds of project (the bell, the inbox routes and the sending code talk only to Pigeon through the @xtremax/pigeon package, and read the signed-in user as a starter does on either backend; no backend-specific step) | small |
 | `migrate-notifications-to-pigeon` | none | new skill, true for both kinds of project (it moves an app's own notifications onto Pigeon through the @xtremax/pigeon package and tells the agent to probe what the data service's stored scripts can do before relying on it; no backend-specific step) | medium |
 | `add-cockpit-threads` | none | new skill, true for both kinds of project (the app answers Pigeon's signed thread requests with its own code and access rules; no backend-specific step) | medium |
+| `buildpad-spec-batch` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
+| `buildpad-spec-init` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
+| `buildpad-spec-quick` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
+| `buildpad-spec-status` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
 
-Unchanged, with no dependence found (20): `amplify-env-vars`, `buildpad-debug`, `buildpad-discovery`, `buildpad-impl`, `buildpad-review`, `buildpad-spec-batch`, `buildpad-spec-design`, `buildpad-spec-init`, `buildpad-spec-quick`, `buildpad-spec-requirements`, `buildpad-spec-status`, `buildpad-spec-tasks`, `buildpad-validate-design`, `buildpad-validate-gap`, `buildpad-validate-impl`, `buildpad-verify-completion`, `code-simplification`, `create-component`, `generate-docs`, `git-workflow-and-versioning`.
+Unchanged, with no dependence found (16): `amplify-env-vars`, `buildpad-debug`, `buildpad-discovery`, `buildpad-impl`, `buildpad-review`, `buildpad-spec-design`, `buildpad-spec-requirements`, `buildpad-spec-tasks`, `buildpad-validate-design`, `buildpad-validate-gap`, `buildpad-validate-impl`, `buildpad-verify-completion`, `code-simplification`, `create-component`, `generate-docs`, `git-workflow-and-versioning`.
 
 Counts: 64 folders. Dependence: core 3, partial 28, wording only 11, none 22. Treatment: both
 paths chosen by backend 23 (two of them, the microfrontend Skills, say on the Engine that they are
-not yet available while PP-35 is unmet), reworded 16, unchanged 20, unavailable on the Engine 2, a
+not yet available while PP-35 is unmet), reworded 20, unchanged 16, unavailable on the Engine 2, a
 separate Engine file set 3 (amended 16 October 2026; before it: 22, 18, 21, 2 and 1; then 25, 16,
 20, 2 and 1 before the alignment under criterion 5.3).
