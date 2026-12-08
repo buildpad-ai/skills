@@ -3,12 +3,12 @@
     "path": "buildpad-spec-init/SKILL.md",
     "kind": "text",
     "reason": "A new spec.json gets a sequence one above the highest existing one, and a one-time snippet numbers existing specs in created_at order.",
-    "release": "unreleased"
+    "release": "v15.0.0"
   },
   {
     "path": "buildpad-spec-init/settings-templates/specs/init.json",
     "kind": "text",
     "reason": "The spec.json template gains the member sequence ({{SEQUENCE}}).",
-    "release": "unreleased"
+    "release": "v15.0.0"
   }
 ]
