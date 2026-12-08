@@ -1,0 +1,8 @@
+[
+  {
+    "path": "buildpad-spec-quick/SKILL.md",
+    "kind": "text",
+    "reason": "A new spec.json gets a sequence one above the highest existing one.",
+    "release": "unreleased"
+  }
+]

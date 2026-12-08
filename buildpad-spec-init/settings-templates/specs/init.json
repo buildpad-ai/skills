@@ -1,5 +1,6 @@
 {
   "feature_name": "{{FEATURE_NAME}}",
+  "sequence": {{SEQUENCE}},
   "created_at": "{{TIMESTAMP}}",
   "updated_at": "{{TIMESTAMP}}",
   "language": "en",

@@ -16,7 +16,7 @@ test('skill-map.json: 78 rows with the marking plan counts', () => {
   assert.equal(skillMap.length, 78);
   const counts = {};
   for (const r of skillMap) counts[r.plan] = (counts[r.plan] ?? 0) + 1;
-  assert.deepEqual(counts, { BP: 34, EF: 4, US: 1, NY: 2, RW: 15, 'RW+G': 2, UC: 20 });
+  assert.deepEqual(counts, { BP: 34, EF: 4, US: 1, NY: 2, RW: 19, 'RW+G': 2, UC: 16 });
   assert.deepEqual(validateSkillMap(skillMap), []);
   assert.deepEqual(Object.keys(skillMap[0]), ['folder', 'dependence', 'treatment', 'size', 'plan']);
 });
@@ -72,5 +72,5 @@ test('R13: a release fails with one non-UC row unconverted', () => {
 test('R13: UC rows never need a converted file, and this repository has none converted yet', () => {
   const rows = [row('u', 'UC', 'none')];
   assert.deepEqual(convertedFindings(rows, new Set()), []);
-  assert.equal(unconverted(skillMap, new Set()).length, 58);
+  assert.equal(unconverted(skillMap, new Set()).length, 62);
 });

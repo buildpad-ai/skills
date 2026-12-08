@@ -17,7 +17,7 @@ argument-hint: <feature-name>
 ## Execution Steps
 
 ### Step 1: Load Spec Context
-- Read `.kiro/specs/$ARGUMENTS/spec.json` for metadata and phase status
+- Read `.kiro/specs/$ARGUMENTS/spec.json` for metadata and phase status (show its `sequence`, if set, as `#N` next to the spec name)
 - Read `.kiro/specs/$ARGUMENTS/brief.md` if it exists
 - Read existing files: `requirements.md`, `design.md`, `tasks.md` (if they exist)
 - Check `.kiro/specs/$ARGUMENTS/` directory for available files
@@ -67,4 +67,4 @@ Create report in the language specified in spec.json covering:
 
 To see all available specs:
 - Run with no argument or use wildcard
-- Shows all specs in `.kiro/specs/` with their status
+- Shows all specs in `.kiro/specs/` with their status, ordered by `spec.json.sequence` ascending and shown as `#N` before the name (for example `#12 user-profile`); specs without a `sequence` come last, ordered by folder name
