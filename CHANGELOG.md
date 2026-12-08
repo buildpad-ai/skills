@@ -14,6 +14,44 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v15.0.0
+
+Specs get a stable number. Install it with `npx skills add buildpad-ai/skills#v15.0.0`. A new
+`spec.json` carries `sequence`, an integer one above the highest existing one, and specs are listed
+by it as `#N`. It is a MAJOR release, because existing files that a Supabase project's agent reads
+change (see **Supabase projects** below). No skill is added, removed or renamed, and the "Establish
+the backend first" procedure stays at version 1.
+
+The four folders below leave the plan `UC` (unchanged since `v1.0.0`) for `RW`, with their
+converted files and change files, so the repository check holds them to every rule from now on.
+
+- **`buildpad-spec-init`:** `{{SEQUENCE}}` is the highest `sequence` among existing
+  `.kiro/specs/*/spec.json` plus 1 (or 1 if none has one), written as an integer; existing specs are
+  never renumbered. A new section, "Numbering Existing Specs", gives a one-time Node snippet that
+  numbers a project's existing specs in `created_at` order (ties by folder name), adds only
+  `sequence` after `feature_name`, and refuses to run when any spec already has one. The `spec.json`
+  template gains `"sequence": {{SEQUENCE}}`.
+- **`buildpad-spec-quick`:** fills `{{SEQUENCE}}` the same way.
+- **`buildpad-spec-batch`:** assigns each feature its `sequence` in roadmap order before the first
+  wave, because parallel subagents would pick the same number, and passes it to each subagent.
+- **`buildpad-spec-status`:** shows a spec's `sequence` as `#N` next to its name, and lists all specs
+  by `sequence` ascending (for example `#12 user-profile`); specs without one come last, by folder
+  name.
+
+### Supabase projects
+
+These files change, each with its reason:
+
+- `buildpad-spec-init/SKILL.md` (text): a new `spec.json` gets a `sequence` one above the highest
+  existing one, and a one-time snippet numbers existing specs in `created_at` order.
+- `buildpad-spec-init/settings-templates/specs/init.json` (text): the `spec.json` template gains the
+  member `sequence` (`{{SEQUENCE}}`).
+- `buildpad-spec-quick/SKILL.md` (text): a new `spec.json` gets a `sequence` one above the highest
+  existing one.
+- `buildpad-spec-batch/SKILL.md` (text): each feature gets its `spec.json` `sequence` before the
+  waves start, so parallel subagents never pick the same number.
+- `buildpad-spec-status/SKILL.md` (text): specs are listed in `sequence` order and shown as `#N`.
+
 ## v14.0.0
 
 Collections made with `create-collection` now appear in the app's sidebar. Install it with

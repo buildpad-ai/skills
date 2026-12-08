@@ -3,6 +3,6 @@
     "path": "buildpad-spec-status/SKILL.md",
     "kind": "text",
     "reason": "Specs are listed in sequence order and shown as #N.",
-    "release": "unreleased"
+    "release": "v15.0.0"
   }
 ]
