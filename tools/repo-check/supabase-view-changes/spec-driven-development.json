@@ -9,6 +9,6 @@
     "path": "spec-driven-development/SKILL.md",
     "kind": "text",
     "reason": "The workflow list says to run buildpad-spec-overview after a design to refresh .kiro/overview.md.",
-    "release": "unreleased"
+    "release": "v16.0.0"
   }
 ]
