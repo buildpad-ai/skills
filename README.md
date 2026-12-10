@@ -94,6 +94,7 @@ The core methodology: every feature is specified as `requirements.md` (EARS) →
 | [buildpad-spec-quick](buildpad-spec-quick) | Fast path for a single small spec |
 | [buildpad-spec-batch](buildpad-spec-batch) | Create specs for a whole roadmap in parallel |
 | [buildpad-spec-status](buildpad-spec-status) | Show spec status and progress |
+| [buildpad-spec-overview](buildpad-spec-overview) | Aggregate all specs into `.kiro/overview.md` (milestones, architecture, data model, decisions) |
 | [buildpad-steering](buildpad-steering) | Maintain `.kiro/steering/` as persistent project memory |
 | [buildpad-steering-custom](buildpad-steering-custom) | Create domain-specific steering documents |
 | [buildpad-validate-design](buildpad-validate-design) | Design quality review before implementation |

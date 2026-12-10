@@ -4,5 +4,11 @@
     "kind": "text",
     "reason": "The scope item says that on an Engine project the hierarchy begins beneath the project's tenant node; the Supabase guidance is unchanged.",
     "release": "v2.0.0"
+  },
+  {
+    "path": "spec-driven-development/SKILL.md",
+    "kind": "text",
+    "reason": "The workflow list says to run buildpad-spec-overview after a design to refresh .kiro/overview.md.",
+    "release": "unreleased"
   }
 ]

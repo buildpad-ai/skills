@@ -1,0 +1,8 @@
+[
+  {
+    "path": "buildpad-spec-overview/SKILL.md",
+    "kind": "new-file",
+    "reason": "New skill buildpad-spec-overview: aggregate every spec in .kiro/specs/ into one .kiro/overview.md (milestones, architecture, data model, key decisions).",
+    "release": "unreleased"
+  }
+]
