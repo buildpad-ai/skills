@@ -14,6 +14,32 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v16.0.0
+
+One skill is added, `buildpad-spec-overview`. Install it with
+`npx skills add buildpad-ai/skills#v16.0.0`. It is a MAJOR release, because an existing file that a
+Supabase project's agent reads changes (see **Supabase projects** below). No skill is removed or
+renamed, and the "Establish the backend first" procedure stays at version 1.
+
+- **New skill `buildpad-spec-overview`:** writes or refreshes `.kiro/overview.md`, one overview
+  aggregated from every spec in `.kiro/specs/`: milestones in build order, one architecture
+  flowchart, one merged data model and 3–8 key decisions, in a strict format a platform page
+  parses. True for both kinds of project; no backend-specific step.
+- **`spec-driven-development`:** the workflow list says to run `/buildpad-spec-overview` after a
+  design to refresh `.kiro/overview.md`.
+
+### Supabase projects
+
+This file is new:
+
+- `buildpad-spec-overview/SKILL.md` (new-file): aggregates every spec in `.kiro/specs/` into one
+  `.kiro/overview.md` (milestones, architecture, data model, key decisions).
+
+This file changes, with its reason:
+
+- `spec-driven-development/SKILL.md` (text): the workflow list says to run `buildpad-spec-overview`
+  after a design to refresh `.kiro/overview.md`.
+
 ## v15.0.0
 
 Specs get a stable number. Install it with `npx skills add buildpad-ai/skills#v15.0.0`. A new
@@ -906,10 +932,6 @@ renamed, and the "Establish the backend first" procedure stays at version 1.
 - `add-comments/SKILL.md` (text): step 6 and Related skills point to `add-notifications` for the
   in-app bell and inbox.
 - `buildpad-reference/SKILL.md` (text): a Notifications row in the modules table.
-- **New skill `buildpad-spec-overview`:** writes or refreshes `.kiro/overview.md`, one overview
-  aggregated from every spec in `.kiro/specs/`: milestones in build order, one architecture
-  flowchart, one merged data model and 3–8 key decisions, in a strict format a platform page
-  parses. `spec-driven-development` points to it after a design.
 
 ### Supabase projects
 
