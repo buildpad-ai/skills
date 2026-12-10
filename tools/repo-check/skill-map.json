@@ -57,6 +57,7 @@
   {"folder":"add-pigeon-notifications","dependence":"none","treatment":"new skill, true for both kinds of project (the bell, the inbox routes and the sending code talk only to Pigeon through the @xtremax/pigeon package, and read the signed-in user as a starter does on either backend; no backend-specific step)","size":"small","plan":"RW"},
   {"folder":"migrate-notifications-to-pigeon","dependence":"none","treatment":"new skill, true for both kinds of project (it moves an app's own notifications onto Pigeon through the @xtremax/pigeon package and tells the agent to probe what the data service's stored scripts can do before relying on it; no backend-specific step)","size":"medium","plan":"RW"},
   {"folder":"add-cockpit-threads","dependence":"none","treatment":"new skill, true for both kinds of project (the app answers Pigeon's signed thread requests with its own code and access rules; no backend-specific step)","size":"medium","plan":"RW"},
+  {"folder":"buildpad-spec-overview","dependence":"none","treatment":"new skill, true for both kinds of project (reads and writes only .kiro/ spec documents; no backend-specific step)","size":"small","plan":"RW"},
   {"folder":"amplify-env-vars","dependence":"none","treatment":"unchanged","size":"none","plan":"UC"},
   {"folder":"buildpad-debug","dependence":"none","treatment":"unchanged","size":"none","plan":"UC"},
   {"folder":"buildpad-discovery","dependence":"none","treatment":"unchanged","size":"none","plan":"UC"},

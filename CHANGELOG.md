@@ -906,6 +906,10 @@ renamed, and the "Establish the backend first" procedure stays at version 1.
 - `add-comments/SKILL.md` (text): step 6 and Related skills point to `add-notifications` for the
   in-app bell and inbox.
 - `buildpad-reference/SKILL.md` (text): a Notifications row in the modules table.
+- **New skill `buildpad-spec-overview`:** writes or refreshes `.kiro/overview.md`, one overview
+  aggregated from every spec in `.kiro/specs/`: milestones in build order, one architecture
+  flowchart, one merged data model and 3–8 key decisions, in a strict format a platform page
+  parses. `spec-driven-development` points to it after a design.
 
 ### Supabase projects
 

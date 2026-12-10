@@ -736,6 +736,7 @@ NY 2, RW 9, RW+G 2, UC 20. The Counts line below is still kept as the record of 
 | `buildpad-spec-init` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
 | `buildpad-spec-quick` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
 | `buildpad-spec-status` | none | text added for both kinds of project (spec.json sequence; no backend-specific step) | small |
+| `buildpad-spec-overview` | none | new skill, true for both kinds of project (reads and writes only .kiro/ spec documents; no backend-specific step) | small |
 
 Unchanged, with no dependence found (16): `amplify-env-vars`, `buildpad-debug`, `buildpad-discovery`, `buildpad-impl`, `buildpad-review`, `buildpad-spec-design`, `buildpad-spec-requirements`, `buildpad-spec-tasks`, `buildpad-validate-design`, `buildpad-validate-gap`, `buildpad-validate-impl`, `buildpad-verify-completion`, `code-simplification`, `create-component`, `generate-docs`, `git-workflow-and-versioning`.
 

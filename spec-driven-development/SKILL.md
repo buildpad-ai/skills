@@ -55,7 +55,7 @@ The same artifact format works in every IDE:
   1. `/buildpad-discovery <idea>` — when unsure whether the work is one spec, many specs, or no spec at all
   2. `/buildpad-spec-init <description>` — initialize the spec structure
   3. `/buildpad-spec-requirements <feature>` — generate requirements (review gate)
-  4. `/buildpad-spec-design <feature>` — generate design (review gate)
+  4. `/buildpad-spec-design <feature>` — generate design (review gate); then run `/buildpad-spec-overview` to refresh `.kiro/overview.md`
   5. `/buildpad-spec-tasks <feature>` — generate tasks (review gate)
   6. `/buildpad-impl <feature>` — implement task-by-task with TDD and review
   7. `/buildpad-spec-status <feature>` — check progress at any time
