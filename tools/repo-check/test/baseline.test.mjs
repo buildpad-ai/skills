@@ -205,6 +205,92 @@ test('R7: an unconverted folder that is not UC fails nothing', () => {
   assert.deepEqual(r7(root), []);
 });
 
+// R7 between releases: the Supabase view against the latest release tag.
+import { latestReleaseTag, isAfterTag, releaseViewFindings } from '../lib/baseline.mjs';
+
+const cut = (root, tag, files) => {
+  change(root, files);
+  git(root, 'commit', '-q', '-m', `release ${tag}`);
+  git(root, 'tag', '-a', tag, '-m', tag);
+};
+const rel = (p, kind, release) => ({ path: p, kind, reason: 'One sentence.', release });
+// rw-skill and bp-skill as v2.0.0 released them: a reworded description (listed in v2.0.0) and a
+// moved-not-rewritten Supabase passage with its Engine passage.
+const V2 = {
+  'rw-skill/SKILL.md': BASE['rw-skill/SKILL.md'].replace('The rw-skill skill.', 'The rw-skill skill, for both kinds of project.'),
+  'bp-skill/SKILL.md': MOVED,
+};
+const V2_ENTRIES = [rel('rw-skill/SKILL.md', 'description', 'v2.0.0')];
+const releasedRepo = () => {
+  const root = makeRepo(BASE);
+  cut(root, 'v2.0.0', V2);
+  return root;
+};
+const sinceRelease = (root, entries, { tag = 'v2.0.0', converted = ['rw-skill', 'bp-skill'] } = {}) => releaseViewFindings({
+  current: currentMap(root, checkedSet(root)),
+  previous: readAtRef(tag, checkedSetAtRef(tag, { repo: root }), { repo: root }),
+  tag,
+  converted: new Set(converted),
+  entries,
+});
+
+test('R7 since the last release: the latest v* tag, other than the one being pushed; none without tags', () => {
+  const root = releasedRepo();
+  assert.equal(latestReleaseTag(root), 'v2.0.0');
+  assert.equal(latestReleaseTag(root, { exclude: 'v2.0.0' }), 'v1.0.0');
+  const bare = makeRepo({ 'x/SKILL.md': L('# X') }, { tag: null });
+  assert.equal(latestReleaseTag(bare), null);
+  assert.equal(isAfterTag('v3.0.0', 'v2.0.0'), true);
+  assert.equal(isAfterTag('v2.10.0', 'v2.9.1'), true);
+  assert.equal(isAfterTag('v2.0.0', 'v2.0.0'), false);
+  assert.equal(isAfterTag('v1.5.0', 'v2.0.0'), false);
+  assert.equal(isAfterTag('unreleased', 'v2.0.0'), false);
+});
+
+test('R7 since the last release: a changed description fails without an entry, though an earlier release lists the file', () => {
+  const root = releasedRepo();
+  change(root, { 'rw-skill/SKILL.md': V2['rw-skill/SKILL.md'].replace('for both kinds of project.', 'for Supabase projects only.') });
+  assert.deepEqual(show(sinceRelease(root, V2_ENTRIES)), ['R7 rw-skill/SKILL.md:3 description-changed-since-release']);
+  assert.match(sinceRelease(root, V2_ENTRIES)[0].message, /since v2\.0\.0.*"description" entry/);
+  // An entry of another kind does not cover it.
+  assert.equal(sinceRelease(root, [...V2_ENTRIES, rel('rw-skill/SKILL.md', 'text', 'unreleased')]).length, 1);
+  // An "unreleased" entry, or one for the upcoming tag (the release pull request), does.
+  assert.deepEqual(sinceRelease(root, [...V2_ENTRIES, rel('rw-skill/SKILL.md', 'description', 'unreleased')]), []);
+  assert.deepEqual(sinceRelease(root, [...V2_ENTRIES, rel('rw-skill/SKILL.md', 'description', 'v3.0.0')]), []);
+});
+
+test('R7 since the last release: changed Supabase text passes with its entry and fails at its raw line without', () => {
+  const root = releasedRepo();
+  change(root, { 'bp-skill/SKILL.md': MOVED.replace('Supabase step text.', 'Supabase step text, rewritten.') });
+  assert.deepEqual(sinceRelease(root, [...V2_ENTRIES, rel('bp-skill/SKILL.md', 'text', 'unreleased')]), []);
+  assert.deepEqual(show(sinceRelease(root, V2_ENTRIES)), ['R7 bp-skill/SKILL.md:44 view-changed-since-release']);
+});
+
+test('R7 since the last release: a file whose Supabase view did not change passes', () => {
+  const root = releasedRepo();
+  change(root, {
+    'bp-skill/SKILL.md': MOVED.replace('Engine step text.', 'Engine step text, rewritten.'),
+    'bp-skill/references/engine.md': L('<!-- buildpad-backend-file: engine -->', GATE_TEXT, '', '# Engine ref'),
+  });
+  assert.deepEqual(sinceRelease(root, V2_ENTRIES), []);
+});
+
+test('R7 since the last release: a new file needs a new-file entry; a removed file needs an entry', () => {
+  const root = releasedRepo();
+  change(root, { 'bp-skill/references/new.md': L('# New'), 'bp-skill/references/r.md': null });
+  assert.deepEqual(show(sinceRelease(root, V2_ENTRIES)), [
+    'R7 bp-skill/references/new.md:1 new-file-since-release',
+    'R7 bp-skill/references/r.md:1 file-removed-since-release',
+  ]);
+  assert.equal(sinceRelease(root, [rel('bp-skill/references/new.md', 'text', 'unreleased')]).length, 2);
+  assert.deepEqual(sinceRelease(root, [
+    rel('bp-skill/references/new.md', 'new-file', 'unreleased'),
+    rel('bp-skill/references/r.md', 'removed-link', 'unreleased'),
+  ]), []);
+  // An unconverted folder is not compared.
+  assert.deepEqual(sinceRelease(root, [], { converted: ['rw-skill'] }), []);
+});
+
 // R10 (release rule, lib/release.mjs).
 import { releaseIssues, changelogSections, parseChangeFile } from '../lib/release.mjs';
 

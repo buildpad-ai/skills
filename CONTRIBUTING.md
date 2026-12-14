@@ -341,7 +341,7 @@ has no `converted/<folder>` file (rule R13).
 | R5 | A `SKILL.md` or persona without `name` or `description` in the raw file or either view; a `name` that differs from `v1.0.0` |
 | R6a | A link from one skill to another that does not resolve in a view that holds it |
 | R6b | In a converted folder, any relative link that does not resolve in a view that holds it, apart from the recorded breaks in `backend-contract.json` |
-| R7 | A `UC` folder that differs from `v1.0.0`; in a converted folder, a Supabase view that differs from `v1.0.0` without a change-file entry |
+| R7 | A `UC` folder that differs from `v1.0.0`; in a converted folder, a Supabase view that differs from `v1.0.0` without a change-file entry, or that differs from the latest release tag (`git describe --tags`, the tag before the one being pushed) without an entry whose `release` is `"unreleased"` or a later tag: `new-file` for a new file, `description` for a changed `description`, `text` or `removed-link` for other changed text, any kind for a removed file. Entries of earlier releases do not count. With no tag reachable (a shallow clone), only the `v1.0.0` comparison runs |
 | R8 | A Supabase statement or a guard pattern in a `settings-templates` folder or in the `rules` of the spec and steering skills |
 | R9 | A subfolder under the top-level `references/` |
 | R10 | A released change-file entry that its tag's `CHANGELOG.md` section does not name; on a tag push, the checks above |

@@ -1,5 +1,5 @@
 // The baseline (S9, tag v1.0.0): reading files at a ref, R5's name rule and R7's Supabase-view
-// parity. Runs git.
+// parity, against the baseline and against the latest release tag. Runs git.
 import { git } from './checked-set.mjs';
 import { lines, decodeUtf8 } from './markdown.mjs';
 import { viewLines, fileBackend } from './passages.mjs';
@@ -133,6 +133,102 @@ export function supabaseViewFindings({ current, baseline, uc, converted, listed 
     }
     const r = supabaseViewParity(p, curText, baseText);
     if (!r.equal) push(p, r.firstDiffLine, 'supabase-view-differs', 'the Supabase view differs from the baseline and the file has no entry in supabase-view-changes/');
+  }
+  return findings;
+}
+
+/**
+ * The latest `v*` tag reachable from HEAD in `repo`, other than `exclude` (the tag being pushed);
+ * null when there is none, as in a shallow clone without tags.
+ */
+export function latestReleaseTag(repo, { exclude = null } = {}) {
+  const args = ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'];
+  if (exclude) args.push('--exclude', exclude);
+  args.push('HEAD');
+  const out = git(repo, args, { allowFail: true });
+  const tag = out === null ? '' : out.toString('utf8').trim();
+  return tag === '' ? null : tag;
+}
+
+const semver = (t) => {
+  const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(t ?? '');
+  return m ? m.slice(1).map(Number) : null;
+};
+
+/** Whether `release` (an entry's tag) comes after `tag`: a release not yet cut. */
+export function isAfterTag(release, tag) {
+  const a = semver(release);
+  const b = semver(tag);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
+}
+
+// A text file's Supabase view as R7 compares it between releases: the Gate block plus one blank
+// line and the Pointer line removed, then split into the front-matter `description` (its raw
+// lines) and the rest (with the description value removed).
+function releaseView(text) {
+  const kept = removeGates(viewLines(text, 'supabase').kept).filter((k) => bare(k.seg) !== POINTER_LINE);
+  const d = frontMatterFields(kept.map((k) => bare(k.seg)))?.get('description');
+  return {
+    description: d ? { raw: kept.slice(d.start, d.end + 1).map((k) => k.seg).join('\n'), line: kept[d.start].line } : null,
+    rest: removeDescriptionValue(kept),
+  };
+}
+
+/**
+ * R7 between releases. `current` and `previous`: Map path → Buffer, the work tree and the latest
+ * release `tag`. `converted`: folders with `converted/<folder>`. `entries`: every change-file
+ * entry. In a converted folder, a file whose Supabase view differs from the one at `tag` needs an
+ * entry whose `release` is "unreleased" or a tag after `tag`: a new file one of kind `new-file`, a
+ * changed `description` one of kind `description`, other changed text one of kind `text` or
+ * `removed-link`, a removed file one of any kind.
+ */
+export function releaseViewFindings({ current, previous, tag, converted, entries }) {
+  const findings = [];
+  const pending = entries.filter((e) => e.release === 'unreleased' || isAfterTag(e.release, tag));
+  const covered = (p, kinds) => pending.some((e) => e.path === p && (!kinds || kinds.includes(e.kind)));
+  const push = (p, line, code, kinds, what) => {
+    if (covered(p, kinds)) return;
+    const need = kinds ? kinds.map((k) => `"${k}"`).join(' or ') : 'an';
+    findings.push({ rule: 'R7', path: p, line, code, message: `${what} since ${tag}, and the file has no ${need} entry released "unreleased" or after ${tag} in supabase-view-changes/` });
+  };
+  const inView = (p, buf, text) => buf !== null && (text === null || fileBackend(p, text) !== 'engine');
+  const paths = [...new Set([...current.keys(), ...previous.keys()])].sort();
+  for (const p of paths) {
+    if (!converted.has(p.split('/')[0])) continue;
+    const cur = current.get(p) ?? null;
+    const prev = previous.get(p) ?? null;
+    const curText = cur ? decodeUtf8(cur) : null;
+    const prevText = prev ? decodeUtf8(prev) : null;
+    const curIn = inView(p, cur, curText);
+    const prevIn = inView(p, prev, prevText);
+    if (!curIn && !prevIn) continue;
+    if (!prevIn) {
+      push(p, 1, 'new-file-since-release', ['new-file'], 'a file is new in the Supabase view');
+      continue;
+    }
+    if (!curIn) {
+      push(p, 1, 'file-removed-since-release', null, 'a file left the Supabase view');
+      continue;
+    }
+    if (curText === null || prevText === null) {
+      if (!cur.equals(prev)) push(p, firstDiffLineBytes(cur, prev), 'view-changed-since-release', ['text', 'removed-link'], 'the bytes changed');
+      continue;
+    }
+    const a = releaseView(curText);
+    const b = releaseView(prevText);
+    if (a.description?.raw !== b.description?.raw) {
+      push(p, a.description?.line ?? 1, 'description-changed-since-release', ['description'], 'the front-matter description changed');
+    }
+    const n = Math.max(a.rest.length, b.rest.length);
+    for (let i = 0; i < n; i++) {
+      if (a.rest[i]?.seg !== b.rest[i]?.seg) {
+        const line = a.rest[i]?.line ?? (a.rest.at(-1)?.line ?? 0) + 1;
+        push(p, line, 'view-changed-since-release', ['text', 'removed-link'], 'the Supabase view changed');
+        break;
+      }
+    }
   }
   return findings;
 }
