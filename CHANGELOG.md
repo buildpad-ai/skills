@@ -14,6 +14,40 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v18.0.0
+
+Apps read every role a user holds from `/api/users/me`, not from `/api/roles/me`. Install it with
+`npx skills add buildpad-ai/skills#v18.0.0`. It is a MAJOR release, because existing files that a
+Supabase project's agent reads change (see **Supabase projects** below). No skill is added, removed
+or renamed, and the "Establish the backend first" procedure stays at version 1.
+
+`GET /api/roles/me` returns one role object, the user's primary role (the assignment with the lowest
+`sort`), a shape kept for Directus compatibility. An app that read it as the user's roles showed
+"No role assigned" to a user who held User, Staff and Director.
+
+- **`create-rbac`:** a new section, "Reading the Current User's Roles in App Code": read every role
+  from the `roles` array of `GET /api/users/me` (each `role_id` expanded to `id`, `name` and `icon`),
+  or use `GET /api/permissions/me`, which merges every role's policies. Never use `/api/roles/me` to
+  learn which roles a user has: a check built on it passes or fails when an administrator reorders
+  the roles. With a right and a wrong example.
+- **`daas-platform`:** in the API reference, `/api/users/me` carries all the user's roles in `roles`,
+  and `/api/roles/me` is listed as the primary role only.
+- **Repository check:** R7 also compares each converted folder's Supabase view with the latest
+  release tag. A file whose view changed since that release needs a change-file entry of the right
+  kind (`new-file`, `description`, or `text`/`removed-link`) marked `unreleased` or a later tag; an
+  entry from an earlier release no longer covers a new change. Without a reachable tag only the
+  `v1.0.0` comparison runs.
+
+### Supabase projects
+
+These files change, each with its reason:
+
+- `create-rbac/SKILL.md` (text): a new section, Reading the Current User's Roles in App Code: read
+  every role from `/api/users/me`, never from `/api/roles/me`, which returns only the primary role.
+- `daas-platform/references/daas-api.instructions.md` (text): the endpoint tables say
+  `/api/users/me` carries all of the user's roles and list `/api/roles/me` as the primary role only,
+  so an app no longer reads one role as all of them.
+
 ## v17.0.0
 
 On an Engine project, `add-external-oauth` signs in with any OpenID Connect provider that a tenant
