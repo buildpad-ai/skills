@@ -1,6 +1,6 @@
 ---
 name: add-external-oauth
-description: Add external OAuth/OIDC identity provider sign-in, where Next.js acts as the OAuth client. On a Supabase project it creates the OAuth proxy flow with PKCE, user provisioning via Supabase Admin API with default DaaS role assignment, and session management (required for self-hosted Supabase without deployment access). On an Engine project only XAppHub sign-in is available, through the Engine's ID-token sign-in with signInWithIdToken; other providers stop.
+description: Add external OAuth/OIDC identity provider sign-in, where Next.js acts as the OAuth client. On a Supabase project it creates the OAuth proxy flow with PKCE, user provisioning via Supabase Admin API with default DaaS role assignment, and session management (required for self-hosted Supabase without deployment access). On an Engine project it signs in with XAppHub, or with another OIDC provider (Microsoft Entra ID, Google, Amazon Cognito, Okta and others) that a tenant administrator registers on the Engine, through the Engine's ID-token sign-in with signInWithIdToken.
 user-invokable: true
 ---
 
@@ -38,14 +38,14 @@ something is not available, tell the developer so and stop: do not build a subst
 <!-- backend-gate:end -->
 
 <!-- buildpad-backend: engine -->
-## On an Engine project: XAppHub sign-in only
+## On an Engine project: XAppHub or a tenant sign-in provider
 
-Of the external sign-ins, an Engine project offers only **XAppHub sign-in**, and only while the
-project's XAppHub connector is connected. The application's server finishes the OpenID Connect
+An Engine project offers **XAppHub sign-in** while the project's XAppHub connector is connected,
+and sign-in with any other OpenID Connect provider that a tenant administrator registers on the
+Engine (see "Other providers: a tenant sign-in provider" below; Steps 1 to 4 are for XAppHub). The application's server finishes the OpenID Connect
 authorization-code flow with XAppHub, then gives the ID token to the project's Engine through the
 Supabase client's `signInWithIdToken`. The Engine checks the token and answers with an ordinary
-session. Sign-in with any other provider (Azure AD, Google, Okta, Auth0 or another OIDC provider)
-is not available on an Engine project: tell the developer so and stop.
+session. Another provider signs in the same way, with its own name.
 
 On an Engine project with Customer_Tenants each customer of the application is a tenant of its own, and the project's tenant is the Blueprint every customer is copied from. Establish the tenancy mode as the `add-multitenancy` skill says: from the field `tenancy` of `.buildpad/project.json`, else from `.buildpad/tenancy-answer.json`. In the mode `customer-tenants` that skill's guide `engine-customer-tenants` replaces what ES-3, ES-4, ES-5, ES-7 and ES-9 say about the project's tenant; in the mode `scope` they hold as written.
 
@@ -267,6 +267,111 @@ only a relative `returnTo` path.
 | `sign_in_refused` for one user | One of the refused accounts above; that user signs in with their password |
 | XAppHub shows "redirect_uri does not match any registered redirect URLs" | The callback is on a custom domain, on a customer host, or in a microapp or zone: add it to the client in XAppHub (Step 1) |
 | `sign_in_refused` for every user at one customer's host (mode `customer-tenants`) | That customer's XAppHub sign-in is off or not yet on: the Platform's Customers page shows its state |
+
+### Other providers: a tenant sign-in provider
+
+Use this part when the developer wants sign-in with an OpenID Connect provider other than XAppHub:
+Microsoft Entra ID (Azure AD), Google, Amazon Cognito (also when Cognito federates AWS IAM Identity
+Center), Okta, Auth0 or any other provider that publishes OIDC discovery and signs its ID tokens
+with an RSA key (RS256 to RS512 or PS256 to PS512; the Engine refuses EC keys such as ES256). The application signs in exactly as for XAppHub (the authorization-code flow
+on the application's server, then `signInWithIdToken`); only the provider, its settings and the
+provider name change. In the mode `customer-tenants` this part does not apply: tell the developer
+so and stop.
+
+**Requirements.** The project's Engine is 0.1.0-dev.41 or later (tenant sign-in providers). Check
+it: `GET <Engine_URL>/api/auth/providers/public` with `X-Tenant-Id` answers 200 with a `data` list;
+an older Engine answers 404. The Engine reads only these claims of the ID token: `iss`, `aud`,
+`exp`, `nonce`, `email`, `email_verified`, `azp` and, for Microsoft, `tid`. It never reads
+`preferred_username`, `upn` or `name`, so the provider must put the person's address in `email`.
+
+#### Step A: Register the application at the provider
+
+The provider's administrator registers a confidential web client with the authorization-code grant
+and PKCE, scopes `openid email profile`, and the redirect URI
+`https://<the app's domain>/api/auth/callback` (and `http://localhost:3000/api/auth/callback` for
+local development). They hand over the client id, the client secret and the issuer, privately.
+
+| Provider | Issuer and notes |
+|---|---|
+| Microsoft Entra ID | Use the v2.0 endpoints of the directory: `https://login.microsoftonline.com/<directory id>/v2.0`. Add the optional claim `email` to the ID token in **Token configuration**; each user needs a mailbox address. Microsoft's ID tokens carry no `email_verified`. |
+| Google | `https://accounts.google.com`. |
+| Amazon Cognito | `https://cognito-idp.<region>.amazonaws.com/<user pool id>`. The app client is confidential, with the authorization-code grant. A federated user (SAML, such as IAM Identity Center) needs the `email` attribute mapped; their `email_verified` is often absent. |
+| Any other OIDC provider | Its issuer, exactly as its `/.well-known/openid-configuration` states it. |
+
+#### Step B: Register the provider on the Engine
+
+A tenant administrator, with their own session, registers the provider once for the project's
+tenant. The application never does it: it holds no administrator credential.
+
+```http
+POST <Engine_URL>/api/auth/providers
+Authorization: Bearer <a tenant administrator's access token>
+X-Tenant-Id: <the project's tenant id>
+Content-Type: application/json
+
+{
+  "name": "cognito",
+  "display_name": "Company sign-in",
+  "kind": "oidc",
+  "issuer": "https://cognito-idp.ap-southeast-5.amazonaws.com/<user pool id>",
+  "client_id": "<the client id from Step A>",
+  "client_secret": "<the client secret from Step A>",
+  "allowed_email_domains": ["example.com"],
+  "trust_email": true,
+  "default_role": null
+}
+```
+
+| Member | Meaning |
+|---|---|
+| `name` | The provider name the application sends to `signInWithIdToken`: `^[a-z][a-z0-9-]{0,31}$`. Never `my-apps`, which is XAppHub. |
+| `kind` | `oidc` (with `issuer`), `microsoft` (with `microsoft_tenant`: the directory id, or `organizations` with `allowed_tids`) or `google` (no issuer). |
+| `client_id` | The ID token's audience: it must be the application's client id from Step A. |
+| `client_secret` | Optional for this flow; stored encrypted and never answered. Needed only by the Engine's own redirect sign-in. |
+| `allowed_email_domains` | A first sign-in creates a person only when the address's domain is listed. Empty: nobody new is created, and only people already linked, or linked by address, can sign in. |
+| `trust_email` | `true` when the provider vouches for its addresses (an organization's own directory). Required when its tokens carry no `email_verified` (Microsoft, often Cognito). It also lets a person an administrator already created link on their first sign-in by their address, unless the tenant turned that off. Never set it for a provider where people choose their own address. |
+| `default_role` | A role id given to a person this provider creates, or `null` for none (they wait on `/auth/pending-access`). The Engine refuses a role that gives administrator access. |
+
+Then `POST <Engine_URL>/api/auth/providers/<id>/test` must answer `ok: true` (the Engine fetched the
+provider's discovery document), and `GET <Engine_URL>/api/auth/providers/public` lists the name.
+`GET`, `PATCH` and `DELETE /api/auth/providers/<id>` read, change and remove it; a `PATCH` with
+`"enabled": false` turns it off. Renew the client secret at the provider, in the Engine and in the
+application's environment on the same day.
+
+#### Step C: Point the application at the provider
+
+1. Install the files as Steps 3 and 4 say. Point the generic `OAUTH_*` variables (Step 2) at the
+   provider from Step A, not at XAppHub: `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`,
+   `OAUTH_AUTHORIZATION_URL`, `OAUTH_TOKEN_URL`, `OAUTH_ISSUER` and `OAUTH_JWKS_URI`, from the
+   provider's discovery document.
+2. The installed files name XAppHub's provider in one place: `MY_APPS_PROVIDER = 'my-apps'` in
+   `lib/oauth/engine.ts`. Set it to the `name` from Step B. The provider route then serves
+   `GET /api/auth/oauth/<name>`, and the callback sends that name to `signInWithIdToken`. Change
+   the sign-in button's label in `components/auth/OAuthLoginButtons.tsx` and its link to
+   `/api/auth/oauth/<name>`, and the comments and log lines that say XAppHub.
+3. To offer XAppHub and another provider together, keep one set of `OAUTH_*` variables per
+   provider, let the provider route accept both names and store the name in the flow cookie, and
+   let the callback read the settings and the Engine provider name from the cookie. Never take the
+   provider from a query parameter in the callback.
+4. Everything else is unchanged: the nonce (the provider gets the SHA-256 hex digest, the Engine
+   gets the raw nonce), PKCE, `state`, `X-Tenant-Id`, the role check on `/api/users/me` and the
+   pending-access page.
+
+#### What to tell the developer
+
+- Tenant administrators never sign in through an external provider; they keep their password.
+- A first sign-in creates the person only when their domain is in `allowed_email_domains`; with no
+  `default_role` they wait for an administrator to give them a role.
+- With `trust_email`, an existing person is linked by their address on their first sign-in; an
+  address already linked to another identity of the same provider is refused.
+- Signing out ends the Engine session, not the provider's.
+
+| Symptom | Cause |
+|---|---|
+| `sign_in_refused` for every user | The Engine has no enabled provider of that name, `client_id` is not the app's client id, the issuer differs (Microsoft: v1.0 endpoints, or another directory), or the nonce digest is wrong |
+| `sign_in_refused` for new users only | Their domain is not in `allowed_email_domains`, or the token has no `email` (Microsoft: the optional claim is missing) or no verified address while `trust_email` is false |
+| `sign_in_refused` for one existing user | They administer the tenant, or their address is held by an account not linked to them while linking by address is off |
+| The provider shows a redirect URI error | The app's `/api/auth/callback` on that domain is not registered at the provider (Step A) |
 | 404 "There is no customer at this address." when the sign-in starts (mode `customer-tenants`) | The host's slug is not in the customer host map, which the application reads from its branch's `BUILDPAD_CUSTOMER_HOSTS` (section 14 of the `add-multitenancy` skill's guide `engine-customer-tenants`): a Platform member presses Update and redeploy on the Customers page, in the customer's Environment |
 | `sign_in_failed` | The code exchange failed (check `OAUTH_CLIENT_SECRET` and that the redirect URI is registered), or the project's Engine has no XAppHub sign-in enabled: ask the Buildpad Platform administrator |
 | `sign_in_expired` | The flow cookie is missing: more than ten minutes passed, or the sign-in started in another browser or on another host name |
