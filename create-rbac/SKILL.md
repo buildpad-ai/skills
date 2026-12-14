@@ -262,6 +262,30 @@ See `/manage-scope` skill for full scope setup.
 On an Engine project a rule that uses any other variable is refused: `$CURRENT_ROLES`, `$CURRENT_POLICIES`, `$CURRENT_ROLE.<field>`, an adjusted `$NOW(...)`, and a path through a relation such as `$CURRENT_USER.<relation>.<field>`.
 <!-- /buildpad-backend -->
 
+## Reading the Current User's Roles in App Code
+
+A user can hold several roles. Read them from `GET /api/users/me`: its `roles` array lists every
+assignment, each with `role_id` expanded to the role's `id`, `name` and `icon`. Decide what the UI
+shows from that whole list, or from `GET /api/permissions/me`, which already merges every role's
+policies.
+
+Never use `GET /api/roles/me` to learn which roles a user has. It returns ONE role object, the
+user's primary role: the assignment with the lowest `sort`. That single-object shape is kept for
+Directus compatibility. A user with the roles `User`, `Staff` and `Director` gets only one of them
+back, and which one depends on the assignment order, so a check like "is this user a Director?"
+built on it passes or fails when an administrator reorders the roles.
+
+```ts
+// Right: every role the user holds
+const { data: me } = await daas.get("/api/users/me");
+const roleNames = (me.roles ?? []).map((r) => r.role_id?.name).filter(Boolean);
+const isDirector = roleNames.includes("Director");
+
+// Wrong: only the primary role
+const { data: role } = await daas.get("/api/roles/me");
+const isDirector = role.name === "Director"; // false for a Director whose primary role is User
+```
+
 ## Common Filter Patterns
 
 ```json
