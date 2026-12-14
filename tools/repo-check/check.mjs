@@ -20,7 +20,9 @@ import { scanView } from './lib/guard.mjs';
 import { extractLinks, resolveTarget, makeView, isRecordedBreak } from './lib/links.mjs';
 import { gateFindings } from './lib/gate.mjs';
 import { checkedSet, checkedSetAtRef, topFolders, isWorkTreeRoot, GitError } from './lib/checked-set.mjs';
-import { BaselineError, assertRef, readAtRef, supabaseViewFindings, nameFindings } from './lib/baseline.mjs';
+import {
+  BaselineError, assertRef, readAtRef, supabaseViewFindings, nameFindings, latestReleaseTag, releaseViewFindings,
+} from './lib/baseline.mjs';
 import { frontMatterIssues, frontMatterYamlIssues } from './lib/frontmatter.mjs';
 import { mapIssues, validateSkillMap, templateIssues, readmeIssues, SKILL_MAP_PATH } from './lib/map.mjs';
 import { parseChangeFile, releaseIssues, convertedFindings, CHANGE_DIR, CONVERTED_DIR } from './lib/release.mjs';
@@ -154,7 +156,7 @@ export function main(argv, { stdout = process.stdout, stderr = process.stderr, e
     return 2;
   }
   try {
-    return runCheck(opts, { stdout, env });
+    return runCheck(opts, { stdout, stderr, env });
   } catch (e) {
     if (e instanceof BaselineError || e instanceof GitError || e instanceof UsageError) {
       stderr.write(`${e.message}\n`);
@@ -164,7 +166,7 @@ export function main(argv, { stdout = process.stdout, stderr = process.stderr, e
   }
 }
 
-function runCheck(opts, { stdout, env }) {
+function runCheck(opts, { stdout, stderr, env }) {
   const want = (r) => opts.only.has(r);
   const root = path.resolve(opts.root ?? process.cwd());
   if (!existsSync(root)) throw new UsageError(`--root ${root} does not exist`);
@@ -322,7 +324,24 @@ function runCheck(opts, { stdout, env }) {
   if (want('R7')) {
     const uc = new Set(skillMap.filter((r) => r.plan === 'UC').map((r) => r.folder));
     const listed = new Set(changeFiles.flatMap((c) => c.entries.map((e) => e.path)));
-    add(supabaseViewFindings({ current: new Map(paths.map((p) => [p, files.get(p).buf])), baseline, uc, converted, listed }));
+    const current = new Map(paths.map((p) => [p, files.get(p).buf]));
+    const sinceBaseline = supabaseViewFindings({ current, baseline, uc, converted, listed });
+    add(sinceBaseline);
+    // Between releases: the Supabase view against the latest release tag (the one before the tag
+    // being pushed), so a file with entries from earlier releases still needs one for a new change.
+    // Only in a work tree, whose HEAD is the checked commit. No tag reachable (a shallow clone):
+    // the comparison with the baseline above is all R7 can do.
+    if (workTree) {
+      const tag = latestReleaseTag(repo, { exclude: opts.tag });
+      if (tag === null) {
+        stderr.write('R7: no v* tag reachable from HEAD (fetch tags with fetch-depth: 0); compared with the baseline only\n');
+      } else {
+        const previous = readAtRef(tag, checkedSetAtRef(tag, { repo }), { repo });
+        const reported = new Set(sinceBaseline.map((f) => f.path));
+        const entries = changeFiles.flatMap((c) => c.entries);
+        add(releaseViewFindings({ current, previous, tag, converted, entries }).filter((f) => !reported.has(f.path)));
+      }
+    }
   }
 
   if (want('R8') || want('R9')) {

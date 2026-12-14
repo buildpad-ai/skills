@@ -161,6 +161,38 @@ test('R7 and R11 run on the fixture: a UC byte change, a Skill missing from the 
   ]);
 });
 
+test('R7 compares a converted folder with the latest release tag, not only the baseline', () => {
+  const changeFile = (entries) => ({ 'tools/repo-check/supabase-view-changes/skill-a.json': `${JSON.stringify(entries, null, 2)}\n` });
+  const entry = (kind, release) => ({ path: 'skill-a/SKILL.md', kind, reason: 'One sentence.', release });
+  const desc = (d) => FIXTURE['skill-a/SKILL.md'].replace('The skill-a skill.', d);
+  const root = makeRepo(FIXTURE);
+  // v2.0.0 rewords skill-a's description and lists it.
+  change(root, { 'skill-a/SKILL.md': desc('For both kinds of project.'), ...converted('skill-a'), ...changeFile([entry('description', 'v2.0.0')]) });
+  git(root, 'commit', '-q', '-m', 'release v2.0.0');
+  git(root, 'tag', '-a', 'v2.0.0', '-m', 'v2.0.0');
+  assert.equal(run(root, ['--only', 'R7']).code, 0);
+  // A later pull request rewords it again and adds no entry: the v2.0.0 entry does not cover it.
+  change(root, { 'skill-a/SKILL.md': desc('For Supabase projects only.') });
+  let r = run(root, ['--only', 'R7']);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.deepEqual(findingLines(r.stdout).map((l) => l.split(' ').slice(0, 3).join(' ')), ['R7 skill-a/SKILL.md:3 description-changed-since-release']);
+  // An "unreleased" entry covers it; so does the release pull request's v3.0.0, and on the push of
+  // v3.0.0 the comparison is with v2.0.0, the tag before it.
+  change(root, changeFile([entry('description', 'v2.0.0'), entry('description', 'unreleased')]));
+  assert.equal(run(root, ['--only', 'R7']).code, 0);
+  change(root, changeFile([entry('description', 'v2.0.0'), entry('description', 'v3.0.0')]));
+  assert.equal(run(root, ['--only', 'R7']).code, 0);
+  git(root, 'commit', '-q', '-m', 'release v3.0.0');
+  git(root, 'tag', '-a', 'v3.0.0', '-m', 'v3.0.0');
+  assert.equal(run(root, ['--only', 'R7', '--tag', 'v3.0.0']).code, 0);
+  change(root, changeFile([entry('description', 'v2.0.0')]));
+  git(root, 'commit', '-q', '-m', 'drop the v3.0.0 entry');
+  git(root, 'tag', '-f', '-a', 'v3.0.0', '-m', 'v3.0.0');
+  r = run(root, ['--only', 'R7', '--tag', 'v3.0.0']);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /description-changed-since-release the front-matter description changed since v2\.0\.0/);
+});
+
 test('--tag turns on R13 and the tag checks of R10', () => {
   const root = makeRepo(FIXTURE);
   const r = run(root, ['--only', 'R10,R13', '--tag', 'v2.0.0']);
