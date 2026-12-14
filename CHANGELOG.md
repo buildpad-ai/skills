@@ -14,6 +14,37 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v17.0.0
+
+On an Engine project, `add-external-oauth` signs in with any OpenID Connect provider that a tenant
+administrator registers on the Engine, not only XAppHub. Install it with
+`npx skills add buildpad-ai/skills#v17.0.0`. Engine 0.1.0-dev.41 accepts ID tokens from tenant
+sign-in providers (Engine ledger entry 231). It is a MAJOR release, because the skill's
+`description`, which a Supabase project's agent reads, changes (see **Supabase projects** below). No
+skill is added, removed or renamed, and the "Establish the backend first" procedure stays at
+version 1.
+
+- **`add-external-oauth`:** the Engine part is now "XAppHub or a tenant sign-in provider", and no
+  longer stops for a provider other than XAppHub. A new section, "Other providers: a tenant sign-in
+  provider", covers Microsoft Entra ID, Google, Amazon Cognito (also when it federates IAM Identity
+  Center), Okta, Auth0 and any OIDC provider that signs with an RSA key: how to check the Engine
+  (`GET /api/auth/providers/public`), the claims the Engine reads (`email` is required;
+  `preferred_username`, `upn` and `name` are never read), registering the application at the
+  provider with each provider's issuer, registering the provider on the Engine as a tenant
+  administrator (`POST /api/auth/providers` with `name`, `kind`, `issuer`, `client_id`,
+  `allowed_email_domains`, `trust_email`, `default_role`, then `/test`), and the one constant to
+  change in the installed files (`MY_APPS_PROVIDER` in `lib/oauth/engine.ts`), with how to offer
+  XAppHub and another provider together. It also says what to tell the developer and which causes
+  give `sign_in_refused`. In the mode `customer-tenants` the section does not apply.
+
+### Supabase projects
+
+This file changes, with its reason:
+
+- `add-external-oauth/SKILL.md` (description): the description says that on an Engine project the
+  skill signs in with XAppHub or with another OIDC provider that a tenant administrator registers on
+  the Engine, instead of saying that other providers stop. The Supabase steps are unchanged.
+
 ## v16.0.0
 
 One skill is added, `buildpad-spec-overview`. Install it with

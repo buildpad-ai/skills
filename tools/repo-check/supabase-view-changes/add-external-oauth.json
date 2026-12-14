@@ -28,5 +28,11 @@
     "kind": "text",
     "reason": "Step 0 and Step 3 say that the XAppHub connector registers only the Amplify default domain's and localhost's /api/auth/callback, so a custom domain or a microapp or zone callback is added in XAppHub by hand.",
     "release": "v9.0.0"
+  },
+  {
+    "path": "add-external-oauth/SKILL.md",
+    "kind": "description",
+    "reason": "The description says that on an Engine project the Skill signs in with XAppHub or with another OIDC provider that a tenant administrator registers on the Engine, instead of saying that other providers stop; the Supabase steps are unchanged.",
+    "release": "v17.0.0"
   }
 ]
