@@ -9,6 +9,6 @@
     "path": "create-rbac/SKILL.md",
     "kind": "text",
     "reason": "A new section, Reading the Current User's Roles in App Code: read every role from `/api/users/me`, never from `/api/roles/me`, which returns only the primary role.",
-    "release": "unreleased"
+    "release": "v18.0.0"
   }
 ]
