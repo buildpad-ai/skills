@@ -4,5 +4,11 @@
     "kind": "text",
     "reason": "A missing or failed `/api/permissions/me` turns writes off with \"Your permissions could not be loaded\" and Retry (Buildpad UI 3.4.0 and later), not full access; the route sample matches the CLI's (`getDaasUrl`, `/api/permissions/me`); `hasModuleAccess` gates non-CRUD actions, not `canPerform`; `CollectionForm` does not evaluate a rule's item filter.",
     "release": "v12.0.0"
+  },
+  {
+    "path": "create-rbac/SKILL.md",
+    "kind": "text",
+    "reason": "A new section, Reading the Current User's Roles in App Code: read every role from `/api/users/me`, never from `/api/roles/me`, which returns only the primary role.",
+    "release": "unreleased"
   }
 ]

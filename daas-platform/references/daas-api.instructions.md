@@ -749,7 +749,7 @@ On an Engine project file content is served at `/api/files/assets/:id` only. The
 | ------ | ---------------- | ------------------- |
 | GET    | `/api/users`     | List users          |
 | POST   | `/api/users`     | Create user (admin) |
-| GET    | `/api/users/me`  | Get current user    |
+| GET    | `/api/users/me`  | Get current user, with ALL their roles in `roles` |
 | PATCH  | `/api/users/me`  | Update current user |
 | GET    | `/api/users/:id` | Get user by ID      |
 | PATCH  | `/api/users/:id` | Update user (admin) |
@@ -761,6 +761,7 @@ On an Engine project file content is served at `/api/files/assets/:id` only. The
 | ------ | ---------------- | ------------------- |
 | GET    | `/api/roles`     | List roles          |
 | POST   | `/api/roles`     | Create role (admin) |
+| GET    | `/api/roles/me`  | The current user's PRIMARY role only (lowest `sort`), one object; read all roles from `/api/users/me` |
 | GET    | `/api/roles/:id` | Get role            |
 | PATCH  | `/api/roles/:id` | Update role (admin) |
 | DELETE | `/api/roles/:id` | Delete role (admin) |
