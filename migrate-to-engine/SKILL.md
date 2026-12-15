@@ -204,6 +204,18 @@ On an Engine project the data API's address is the Engine_URL, which both `NEXT_
   accepted by the data API: give their holders a signed-in session instead.
   On an Engine project an administrator creates every user who signs in with a password, through the Engine's user API (`POST /api/users` with an administrator's session) or the Studio's Users module, and gives the user a role in the project's tenant (`POST /api/users/:id/roles` with `role_id`, or the Users module). A user's first XAppHub sign-in creates that user's account, which holds no role until an administrator gives it one in the same way, unless a tenant administrator has named a starting role for the user's email domain (`PUT /api/auth/external-sign-in/default-role`, the `add-external-oauth` skill). An administrator resets a user's password, in the Studio's Users module.
   For admin pages in the app, see [add-users](../add-users/SKILL.md).
+  **A session made on the server for a person from their id** (a magic link made with
+  `generateLink` and redeemed at once with `verifyOtp`, for an MCP connector that acts as the
+  person who connected it, a reply from another application written as its author, or a job that
+  writes as a person) has no counterpart: the Engine makes no session for a person who did not sign
+  in. Replace it with the capability `act_as_access` on a service account, granted by an
+  administrator: the server sends `X-Act-As: <user id>` on its data calls, or, where a bearer token
+  is needed, exchanges the service account's session for a short-lived token of the person
+  (`POST /auth/v1/token` with the token-exchange grant; no refresh token). Store the person's user
+  id, never their access or refresh tokens, and keep the service account's credentials and every
+  exchanged token in server code: no `NEXT_PUBLIC_` name, no route that lets the browser ask for a
+  token. The setup, the requests, the errors and a Node.js example are in
+  [daas-platform](../daas-platform/SKILL.md), "Acting as a person who is not signed in".
   On an Engine project some files the Buildpad CLI generates cannot be used yet: `lib/supabase/admin.ts`, the OAuth callback and provider routes of the `external-oauth` module, the server-side enforcer and session modules, and `lib/module-access/enforce.ts`. Do not call them; check module access by forwarding the user's token to `GET <Engine_URL>/api/permissions/me` and reading `isAdmin` and `moduleAccess`. For XAppHub sign-in the CLI installs the `external-oauth-engine` module in place of `external-oauth`; its routes are used as the `add-external-oauth` skill says.
 - [ ] **5. Files** (`storage`, `storage-url`). Replace Supabase Storage (calls on
   `supabase.storage` and `/storage/v1` addresses) with the Engine's file routes; see

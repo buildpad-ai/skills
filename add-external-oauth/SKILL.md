@@ -258,6 +258,13 @@ only a relative `returnTo` path.
   `state` before the code exchange, and use PKCE (S256).
 - Keep the flow cookie httpOnly and single-use. In production the CLI names it with the `__Host-`
   prefix, which needs `Secure` and `Path=/`.
+- The Supabase variant of this skill made a session for a user on the server from their id
+  (`generateLink` and `verifyOtp`); the Engine has no counterpart, and the callback above needs none,
+  because the person signs in. When other server code must later act as that person while they are
+  not signed in (an MCP connector, a reply from another application), it uses a service account
+  holding `act_as_access`, with `X-Act-As` or the token exchange, as
+  [daas-platform](../daas-platform/SKILL.md) says in "Acting as a person who is not signed in".
+  Never keep the session this callback made, or its refresh token, on the server for that purpose.
 
 ### Troubleshooting
 
