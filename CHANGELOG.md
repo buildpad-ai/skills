@@ -14,6 +14,44 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v18.1.0
+
+On an Engine project, the application's server acts as a person who is not signed in with
+`X-Act-As` or the token exchange, instead of making a session for them. Install it with
+`npx skills add buildpad-ai/skills#v18.1.0`. It is a MINOR release: every changed text is for Engine
+projects only, no skill is added, removed or renamed, and the "Establish the backend first"
+procedure stays at version 1.
+
+Apps moved from Supabase made a session for a person on the server from their id (`generateLink`
+then `verifyOtp`) for MCP connectors, for replies from other applications written as the person, and
+for jobs. The Engine makes no session for a person who did not sign in. A service account holding
+the capability `act_as_access`, granted by an administrator, sends `X-Act-As: <user id>` on its data
+calls, or exchanges its session for a short-lived token of the person (`POST /auth/v1/token` with
+the token-exchange grant, 15 minutes by default, no refresh token).
+
+- **`daas-platform`:** the API reference gains "Acting as a person from the application's server
+  (`X-Act-As` and the token exchange)": the administrator's setup (a policy with
+  `act_as_access: true` and no permission rows, granted to a service account), both forms of
+  request and their answers, every error code (`token_exchange_forbidden`,
+  `token_exchange_mfa_required`, `TOKEN_EXCHANGE_CHAIN`, `TOKEN_EXCHANGE_ROUTE` and others), the
+  allow-list of routes an exchanged token reaches (the `X-Act-As` data routes, `GET /auth/v1/user`,
+  `/api/users/me`, `/api/permissions/me` and `/api/fields/:collection`), a Node.js server example,
+  and the per-project refresh-token lifetime (`PATCH /api/settings` with `auth_refresh_token_ttl`).
+  `SKILL.md` points to it.
+- **`migrate-to-engine`:** checklist step 4 and the App code reference replace a session made on the
+  server from a person's id with `X-Act-As` or the token exchange; the verification step also
+  searches for `generateLink` and `verifyOtp`.
+- **`add-mcp-server`:** where the Engine serves it, the connector's tokens carry only the person's
+  user id, and the MCP route exchanges it for a short-lived token on each request (or sends
+  `X-Act-As`), so no long-lived token of the person is stored; on `unsupported_grant_type` keep the
+  sign-in-again flow.
+- **`add-external-oauth`**, **`authentication-proxy`:** never keep a person's session on the server
+  for later; server work as a person uses a service account holding `act_as_access`.
+
+### Supabase projects
+
+Nothing a Supabase project's agent reads changes: every changed text is for Engine projects only.
+
 ## v18.0.0
 
 Apps read every role a user holds from `/api/users/me`, not from `/api/roles/me`. Install it with
