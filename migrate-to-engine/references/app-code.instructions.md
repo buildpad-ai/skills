@@ -177,6 +177,7 @@ After, by task:
 | Read or write rows the user may not | A permission that allows it ([create-rbac](../../create-rbac/SKILL.md)), or a hook or custom service with `{ elevated: true }` ([hooks-extensions](../../hooks-extensions/SKILL.md)) |
 | A nightly job over all rows | A cron job: it runs as the Engine's system account ([create-cron](../../create-cron/SKILL.md)) |
 | Check a module access key | `GET <Engine_URL>/api/permissions/me` with the user's token; read `isAdmin` and `moduleAccess` ([grant-module-access](../../grant-module-access/SKILL.md)) |
+| Act as a person who is not signed in (`generateLink` + `verifyOtp` on the server: an MCP connector, a reply from another application written as its author, a job that writes as the person) | A service account holding `act_as_access`, granted by an administrator, sends `X-Act-As: <user id>` on its data calls, or exchanges its session for a short-lived token of the person with `POST /auth/v1/token` (the token-exchange grant). Store the user id, never the person's tokens; nothing of it reaches the browser ([daas-platform](../../daas-platform/SKILL.md), "Acting as a person who is not signed in") |
 
 Never put the token from the project's MCP configuration, or any other administrator token, in the
 app. Delete the server file that built the service-role client once nothing imports it.
@@ -304,7 +305,8 @@ replaces it.
 1. Run the migration tool's app scan again: it reports nothing.
 2. Search the code for anything the scan does not cover: other names of the old Supabase address,
    calls on `supabase.storage`, the Supabase client's `rpc` method, and imports of the deleted
-   service-role client.
+   service-role client, and of `generateLink` or `verifyOtp` (each becomes `X-Act-As` or the token
+   exchange, step 4).
 3. Run the build, the lint and the tests (`pnpm build`, `pnpm lint`, `pnpm test`, or the project's
    own scripts), and fix what fails.
 4. Sign in as a moved user with their old password; read and write a record of each collection the

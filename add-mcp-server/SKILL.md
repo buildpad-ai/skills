@@ -351,6 +351,28 @@ after it was rotated ends the whole session, so the browser and the connector wo
 other out. The Supabase client's default sign-out ends all of the user's sessions, the
 connector's included; tell the person to connect again afterwards.
 
+**Prefer, where the Engine serves it: carry only the person's id.** When the project has a service
+account holding `act_as_access` (an administrator grants it; the setup is in
+[daas-platform](../daas-platform/SKILL.md), "Acting as a person who is not signed in"), the
+connection needs no data API session of its own. The consent page still signs the person in, on
+the server, only to learn who they are, and keeps no part of that session; the code, the access
+token and the refresh token carry the person's **user id** instead of data API tokens. On each
+request the MCP route asks the Engine for a short-lived token of that person with the token
+exchange (`POST /auth/v1/token`, the token-exchange grant, the service account's session as the
+bearer), keeps it in memory until it expires, and sends it as `authorization` in `callData`; or it
+sends the service account's token with `X-Act-As: <user id>` on each data call. Either way the tools
+run with the person's own permissions, the audit trail names the person, no long-lived token of the
+person is stored anywhere, and the browser and the connector never sign each other out. This keeps
+rule 1: the service account holds no permission of its own and is used only to act as the person
+the MCP token names. The exchange refuses a person who is suspended, removed or an administrator
+(answer `401`, as for an inactive account), and one who must use a second factor
+(`token_exchange_mfa_required`: use `X-Act-As` for that person). An exchanged token outlives a
+sign-out for at most its lifetime (15 minutes by default). The service account's email and password
+are server variables like `MCP_OAUTH_SECRET`: add them to the `printenv` pattern of `amplify.yml`,
+never to a `NEXT_PUBLIC_` name, and never return an exchanged token from a tool. If the Engine
+answers the exchange with `unsupported_grant_type`, it does not serve it yet: keep the
+sign-in-again flow above.
+
 On an Engine project with Customer_Tenants the password sign-in names no tenant: the application's own server route sends it without `X-Tenant-Id`. When the session it answers is bound to no tenant, the same route lists the person's tenants with `GET /api/auth/tenants`, switches with `POST /api/auth/tenant`, and replaces the session's access and refresh tokens with the pair the switch answers. The application takes its current tenant from the session, never from the environment or from the request, and sends no tenant id on a request that carries a session.
 
 In the mode `customer-tenants` the consent step signs in without `X-Tenant-Id`; when the session is unbound it asks the person to choose a customer and switches before it stores the session, so one connection acts in one customer. With customer hosts (the `add-multitenancy` skill's guide `engine-customer-tenants`, section 14), a consent opened on a customer's host runs on that host: `authorize` redirects to the consent page there, the consent POST accepts only that host's `Origin`, and the connection binds only the host's customer. A person outside it gets "Your account does not belong to <customer>." Discovery and `MCP_RESOURCE_URL` stay on the bare host.

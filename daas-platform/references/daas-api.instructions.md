@@ -209,6 +209,245 @@ curl -X POST <Engine_URL>/api/items/articles \
 | Permission checks | Authenticated user | Authenticated user (not the target) |
 
 The `GET /api/activity` response includes a `performer` join for delegation traceability. When `performed_by IS NOT NULL`, the action was delegated.
+
+### Acting as a person from the application's server (`X-Act-As` and the token exchange)
+
+Some work has to run **as a person** while that person is not signed in to the application: an
+MCP connector calling the data API for the person who connected it, a reply that arrives from
+another application (a mail reply, a chat message) and must be written as its author, a background
+job that must see only what the person sees. On a Supabase project the server made a session for
+the person from their id, with a magic link it made and redeemed itself (`generateLink` followed by
+`verifyOtp`). On an Engine project that is not available. The Engine's replacement is the
+capability `act_as_access`, used in one of two forms, both from the application's **server** only:
+
+| You need | Use | Permissions applied | Audit trail |
+|---|---|---|---|
+| Data calls with the person's permissions | `X-Act-As: <user id>` on each data call | the person's | the person as `user`, the service account as `performed_by` |
+| A bearer token for the person, for code that takes only a token (an SDK client, an MCP connector's per-call client), or for routes outside the data set (`GET /auth/v1/user`, `GET /api/permissions/me`, `GET /api/fields/:collection`) | the token exchange, `POST /auth/v1/token` | the person's | as for `X-Act-As`, plus one `token_exchange` row for each token |
+| Your own permissions, with the person only named in the audit trail | `X-On-Behalf-Of: <user id>` (above; needs `delegate_access`) | the caller's | the person as `user`, the caller as `performed_by` |
+
+Prefer `X-Act-As` when every call is a data call: nothing outlives the request. Use the exchange
+only when a token is needed.
+
+Rules for both forms:
+
+- **Server only.** The service account's credentials, its session and every exchanged token stay
+  in the application's server code (a route handler, a server action, a job). Never send them to
+  the browser, never give them a `NEXT_PUBLIC_` name, and never add a route that lets the browser
+  ask for an exchange or name the person to act as: the server decides who the person is, from
+  its own records (the connection, the mail thread, the job), never from the request body.
+- **Store no long-lived token for a person.** Store the person's **user id**; ask for a token when
+  the work runs. An exchanged token has no refresh token and lives 15 minutes by default (at most
+  60), so keep it in memory for its lifetime at most, never in a database, a cookie, a JWT you hand
+  out or a log.
+- **The person must be an ordinary user.** The Engine refuses an administrator, a user who holds
+  `act_as_access` or `delegate_access`, a user who is not active in the tenant, and the service
+  account itself. A person who must use a second factor is refused by the exchange
+  (`token_exchange_mfa_required`): use `X-Act-As` for that person's data calls.
+
+#### Setting it up (an administrator, once per project)
+
+Treat `act_as_access` as the most powerful flag after `admin_access`: its holder can read and write
+whatever any non-administrator of the tenant can.
+
+1. Create a **service account**: a user nobody signs in as as a person, with an email such as
+   `mcp-connector@<the app's domain>` and a long random password (`POST /api/users` with an
+   administrator's session, or the Studio's Users module). Give it a role in the project's tenant
+   that grants nothing (`POST /api/users/:id/roles`), so it can sign in.
+2. Create a policy with `act_as_access: true` and **no permission rows**, and grant it to that
+   account only. With an administrator's session:
+
+   ```bash
+   curl -X POST <Engine_URL>/api/policies -H "Authorization: Bearer <administrator token>" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Act as users (mcp-connector)", "act_as_access": true, "app_access": false}'
+   curl -X POST <Engine_URL>/api/access -H "Authorization: Bearer <administrator token>" \
+     -H "Content-Type: application/json" \
+     -d '{"policy": "<the new policy id>", "user": "<the service account id>"}'
+   ```
+
+   Or with the project's MCP tools `policies` (`action: "create"`, `data.act_as_access: true`) and
+   `access`, or in the Studio's policy screen. Only an administrator can set the flag. Never grant
+   it to a person, to a role people hold, or publicly (a public grant never confers it).
+3. Keep the service account's email and password as server variables of the application, for
+   example `ENGINE_SERVICE_EMAIL` and `ENGINE_SERVICE_PASSWORD`, without a `NEXT_PUBLIC_` prefix
+   (the `amplify-env-vars` skill), and add them to the `printenv` line of `amplify.yml` that writes
+   `.env.production`.
+
+To switch it off for the application, set the policy's `act_as_access` to false; the next request
+is refused. An Engine whose operator set `ACT_AS_ENABLED=false` refuses both forms with 403.
+
+If the policy that comes back has no `act_as_access: true`, or the exchange answers
+`unsupported_grant_type`, the project's Engine does not serve this yet: tell the developer so and
+stop. Do not fall back to storing a person's tokens.
+
+#### `X-Act-As` on a data call
+
+```bash
+curl -X POST <Engine_URL>/api/items/comments \
+  -H "Authorization: Bearer <the service account's access token>" \
+  -H "X-Act-As: <the person's user id>" \
+  -H "Content-Type: application/json" \
+  -d '{"thread": 42, "body": "Thanks, approved."}'
+```
+
+It is accepted on `/api/items/:collection` (every method), `GET /api/users/me`, the file and folder
+routes, `GET /api/search` and `POST /api/workflow/transition`; on any other route, and on the MCP
+endpoint `/api/mcp`, it is refused 403 `ACT_AS_ROUTE`. Refusals: 403 `ACT_AS_FORBIDDEN` (the caller
+lacks the capability, or the person is an administrator or holds `act_as_access` or
+`delegate_access`), 400 `ACT_AS_INVALID` (not a user id, not active in the tenant, the caller
+itself, or sent with `X-On-Behalf-Of`).
+
+#### The token exchange
+
+```http
+POST <Engine_URL>/auth/v1/token
+Authorization: Bearer <the service account's access token>
+Content-Type: application/json
+
+{
+  "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+  "subject_token": "<the person's user id>",
+  "subject_token_type": "urn:buildpad:params:oauth:token-type:user-id",
+  "expires_in": 600
+}
+```
+
+`expires_in` (seconds, shorter than the Engine's lifetime only) and
+`requested_token_type: "urn:ietf:params:oauth:token-type:access_token"` are optional. The caller
+must be a **session** (the service account's password sign-in), not a static token. The answer:
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "issued_token_type": "urn:ietf:params:oauth:token-type:access_token",
+  "token_type": "bearer",
+  "expires_in": 600,
+  "expires_at": 1797258000
+}
+```
+
+There is no refresh token: when it expires, ask again. The token carries the person's own claims and
+one more, `act.sub`, the service account's id.
+
+| Status | `error` | `error_code` | When |
+|---|---|---|---|
+| 400 | `invalid_request` | `token_exchange_invalid_request` | no `subject_token`, a wrong `subject_token_type` or `requested_token_type`, a negative `expires_in` |
+| 400 | `invalid_grant` | `token_exchange_invalid_subject` | not a user of this tenant, not active, or the caller itself |
+| 403 | `access_denied` | `token_exchange_forbidden` | the caller lacks `act_as_access`, the Engine has it switched off, or the person is an administrator or holds `act_as_access` or `delegate_access` |
+| 403 | `access_denied` | `token_exchange_mfa_required` | the person would have to use a second factor: use `X-Act-As` |
+| 403 | (`errors[0].extensions.code`) | `TOKEN_EXCHANGE_CHAIN` | the caller's token came from an exchange |
+| 401 | (`errors[0].extensions.code`) | `UNAUTHENTICATED`, `TOKEN_INVALID`, `TOKEN_EXPIRED` | no usable service session: sign the service account in again |
+| 429 | (`errors[0].extensions.code`) | `REQUESTS_EXCEEDED` | more than 120 exchanges a minute by one caller: cache the token |
+| 503 | `service_unavailable` | `unexpected_failure` | the Engine could not read the person or write the audit row; no token was issued: retry later |
+
+What an exchanged token can reach is an allow-list: the data routes `X-Act-As` admits (items, but no
+write on `daas_users`; files and folders; `GET /api/files/signed-url`; `POST /api/workflow/transition`;
+`GET /api/search`; scope item writes), plus `GET /auth/v1/user`, `GET /api/users/me`,
+`GET /api/permissions/me` and `GET /api/fields/:collection`. Every other route answers 403
+`TOKEN_EXCHANGE_ROUTE`: the session routes (`/api/auth/*`, `/auth/v1/*`), `POST
+/api/onboarding/customers`, writes under `/api/users`, `/api/mcp`, and anything else. Sending
+`X-Act-As` or `X-On-Behalf-Of` with it, or asking for another exchange, is 403 `TOKEN_EXCHANGE_CHAIN`.
+So it can never become a session, change the person's email or password, create a tenant in the
+person's name, or reach the Engine's own MCP endpoint.
+
+#### Node.js on the server
+
+```ts
+// lib/engine/act-as.ts: server only. Import it from route handlers, server actions and jobs,
+// never from a client component.
+
+const ENGINE_URL = process.env.NEXT_PUBLIC_BUILDPAD_DAAS_URL!;
+const TENANT_ID = process.env.NEXT_PUBLIC_BUILDPAD_TENANT_ID!;
+const SERVICE_EMAIL = process.env.ENGINE_SERVICE_EMAIL!;
+const SERVICE_PASSWORD = process.env.ENGINE_SERVICE_PASSWORD!;
+
+type Held = { token: string; expiresAt: number };
+let service: Held | null = null;
+const perPerson = new Map<string, Held>(); // memory only, for each token's lifetime
+const fresh = (h: Held | null | undefined): h is Held => !!h && h.expiresAt - 30 > Date.now() / 1000;
+
+async function serviceToken(): Promise<string> {
+  if (fresh(service)) return service.token;
+  const res = await fetch(`${ENGINE_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Tenant-Id': TENANT_ID },
+    body: JSON.stringify({ email: SERVICE_EMAIL, password: SERVICE_PASSWORD }),
+  });
+  if (!res.ok) throw new Error(`service sign-in failed: ${res.status}`);
+  const body = await res.json();
+  service = { token: body.access_token, expiresAt: body.expires_at };
+  return service.token;
+}
+
+/** A short-lived access token for userId, with that person's own permissions. */
+export async function tokenFor(userId: string, retried = false): Promise<string> {
+  const held = perPerson.get(userId);
+  if (fresh(held)) return held.token;
+  const res = await fetch(`${ENGINE_URL}/auth/v1/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await serviceToken()}` },
+    body: JSON.stringify({
+      grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+      subject_token: userId,
+      subject_token_type: 'urn:buildpad:params:oauth:token-type:user-id',
+    }),
+  });
+  if (res.status === 401 && !retried) {
+    service = null; // the service session ended: sign in again once
+    return tokenFor(userId, true);
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    const code = err.error_code ?? err.errors?.[0]?.extensions?.code ?? 'unknown';
+    throw new Error(`token exchange refused: ${res.status} ${code}`); // never log a token
+  }
+  const body = await res.json();
+  perPerson.set(userId, { token: body.access_token, expiresAt: body.expires_at });
+  return body.access_token;
+}
+
+/** One data call as userId, with X-Act-As: no token for the person is made. */
+export async function dataAs(userId: string, path: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `Bearer ${await serviceToken()}`);
+  headers.set('X-Act-As', userId);
+  return fetch(`${ENGINE_URL}${path}`, { ...init, headers });
+}
+```
+
+A reply that arrives from another application, written as its author:
+
+```ts
+// app/api/inbound/reply/route.ts: the other application calls this, signed with a shared secret.
+const authorId = await authorOfThread(threadId, fromAddress); // from your own records, never the body
+const res = await dataAs(authorId, '/api/items/comments', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ thread: threadId, body: text }),
+});
+```
+
+With the Supabase-shaped client, an exchanged token is a bearer for the data calls only. Do not
+call `setSession` with it, which expects a refresh token:
+
+```ts
+const client = createClient(authUrl, publicKey, {
+  global: { headers: { Authorization: `Bearer ${await tokenFor(personId)}` } },
+});
+```
+
+Audit: each write has the person as `user_id` and the service account as `performed_by` in
+`GET /api/activity`; each exchanged token also writes one activity row with `action`
+`token_exchange`.
+
+#### How long a person's own session lives
+
+An administrator can set how long the refresh tokens of the project's sessions last, from 1 hour to
+90 days, with `PATCH /api/settings` and `{ "auth_refresh_token_ttl": 2592000 }` (seconds; `null`
+keeps the Engine's default; a value out of range is 400 `INVALID_PAYLOAD`). It applies to every
+session signed in or refreshed from then on. Use it when people sign in to a connector themselves and
+should stay connected longer; it is not a reason to store their tokens.
 <!-- /buildpad-backend -->
 
 ---

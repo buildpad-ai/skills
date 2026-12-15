@@ -141,6 +141,9 @@ export async function GET(request: Request) {
 
 On an Engine project every data call carries the signed-in user's access token as `Authorization: Bearer <access token>`, from the application's own server route or from the SDK. The Engine accepts no cookie session on its data API. The token in the project's MCP configuration is accepted only on the MCP endpoint `/api/mcp`: never send it, or any other administrator token, to the data API.
 
+<!-- buildpad-backend: engine -->
+**Server work as a person who is not signed in.** On an Engine project a server route that must act as a person without that person's request (an MCP connector, a reply that arrives from another application, a job) does not forward a stored session of theirs. It uses a service account holding `act_as_access`, granted by an administrator, and sends `X-Act-As: <user id>` on its data calls, or exchanges its own session for a short-lived token of the person (`POST /auth/v1/token`, the token-exchange grant), as [daas-platform](../daas-platform/SKILL.md) says in "Acting as a person who is not signed in". This stays behind the proxy like everything else: no browser code calls the exchange, no route answers a token to the browser or lets the browser name the person to act as, and neither the service account's credentials nor an exchanged token has a `NEXT_PUBLIC_` name.
+<!-- /buildpad-backend -->
 ## External OAuth (SSO)
 
 This section is for a Supabase project only. On an Engine project only XAppHub sign-in is available, while the project's XAppHub connector is connected: the application's server signs in to the Engine with `signInWithIdToken` (provider `my-apps`), through the CLI's `external-oauth-engine` module, as [add-external-oauth](../add-external-oauth/SKILL.md) says. Sign-in with any other provider is not available there: tell the developer so and stop, and build no substitute.
