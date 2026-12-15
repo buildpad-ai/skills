@@ -1072,6 +1072,29 @@ On an Engine project file content is served at `/api/files/assets/:id` only. The
 | GET    | `/api/workflow-instances/:id` | Get instance             |
 | POST   | `/api/workflow/transition`    | Execute state transition |
 
+<!-- buildpad-backend: engine -->
+### Workflow Operations and Item Rights
+
+On an Engine project these routes are served as well. Each one is opt-in, and the
+`create-workflow` skill describes them with examples.
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| POST | `/api/workflow/transition` | Also accepts an optional `remark` (required when the command's `remark_required` is true) |
+| GET | `/api/workflow-instances/:id/commands` | The commands the user may run now: `{name, next_state, remark_required}` |
+| GET | `/api/workflow-instances/:id/history` | History rows, with `remark`, `kind`, `assignee_from` and `assignee_to` |
+| POST | `/api/workflows/:id/publish` | Publish the draft of a versioned definition (`{note}`) |
+| GET | `/api/workflows/:id/versions`, `/api/workflows/:id/versions/:n` | Published versions |
+| POST | `/api/workflow-instances/:id/claim`, `/release`, `/assign` | Instance assignee (team members) |
+| POST | `/api/workflow-instances/reassign` | Bulk reassign, at most 500 instances |
+| GET | `/api/workflow-inbox` | The user's inbox: `view=mine\|team`, `fields`, sorted by due date |
+| POST | `/api/workflows/timers/run` | Run the state timers now (administrators; the "Workflow timers" cron job does it every minute) |
+| GET, POST, PATCH, DELETE | `/api/workflow-calendars[/:id]` | Working calendars (administrators) |
+| POST | `/api/workflow-calendars/preview` | Due date as the timers compute it |
+| GET | `/api/permissions/me/:collection/:id` | The user's read, update and delete access and per-field rights on one record, with its `version` |
+| PATCH | `/api/items/:collection/:id` with `If-Match` | Refused with 409 `VERSION_CONFLICT` when the record changed since the `ETag` was read |
+
+<!-- /buildpad-backend -->
 ### Runtime Extensions
 
 <!-- buildpad-backend: supabase -->

@@ -334,6 +334,25 @@ The Engine also serves an older set of tools that name the operation in the tool
 `logs` is listed to an administrator and to a user whose role holds the system-logs module key; `clear` is for administrators only. `read` and `search` take `level`, `source`, `extensionName`, `correlation_id`, `since` and `until` (RFC 3339 times) and `limit`. `assets` serves a file to any caller who may read it, and answers a file the caller may not read as one that does not exist. A file over 10 MiB is refused; `width`, `height` and `quality` are accepted and change nothing.
 
 Both are served from Engine 0.1.0-dev.19. If `tools/list` does not list them, the project's Engine is older: file content is served at `/api/files/assets/:id`, with a session or a signed token, and the log is described in [Hooks, cron jobs and logs on an Engine project](#hooks-cron-jobs-and-logs-on-an-engine-project).
+### Workflow Operation Tools
+
+| Tool | Arguments |
+| ---- | --------- |
+| `daas_trigger_transition` | `instance_id`, `command_name`, optional `remark`; answers `history_id` |
+| `daas_workflow_commands` | `instance_id`: the commands the caller may run now |
+| `daas_workflow_versions` | `workflow_id`, optional `version` |
+| `daas_publish_workflow` | `workflow_id`, optional `note` |
+| `daas_run_workflow_timers` | none; administrators only |
+| `daas_workflow_calendars` | `action` (`list`, `get`, `create`, `update`, `delete`), `id`, `data`; administrators only |
+| `daas_workflow_due_preview` | `from`, `days`, optional `day_counting`, `calendar` |
+| `daas_workflow_inbox` | `view` (`mine` or `team`), `fields`, `workflow_id`, `state`, `collection`, `limit`, `offset` |
+| `daas_workflow_assignee` | `action` (`claim`, `release`, `assign`, `reassign`), `instance_id`, `assignee`, `filter` |
+| `daas_item_rights` | `collection`, `id`: read, update and delete access and per-field rights on one record |
+
+`daas_update_item` also takes `if_match`. `workflow_assignments` accepts `state_field`, and
+`workflows` accepts `versioned`. Example: `{"name": "daas_workflow_assignee", "arguments":
+{"action": "claim", "instance_id": "<instance id>"}}`.
+
 <!-- /buildpad-backend -->
 
 ---

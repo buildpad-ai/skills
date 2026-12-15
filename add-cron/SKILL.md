@@ -284,6 +284,19 @@ Then open `/cron` signed in as a user with read on `daas_cron_jobs`: the list lo
 Then open `/cron` signed in as a user with read on `daas_cron_jobs`: the list loads (an empty Engine shows the empty state, not a load error). A load error on the list means `NEXT_PUBLIC_BUILDPAD_DAAS_URL` does not hold the Engine_URL, or the session has expired (sign in again). Do not change a cross-origin setting to fix it. To see a run end to end, press Run Now on a job and open its History tab: on an Engine project no scheduled run will appear there yet.
 <!-- /buildpad-backend -->
 
+<!-- buildpad-backend: engine -->
+## Engine: System-Managed Jobs
+
+On an Engine project a job whose `managed_by` is set belongs to the system. One example is
+**Workflow timers** (`managed_by: "workflow-timers"`), which the Engine creates when a workflow
+with timers is saved or published. The Engine refuses to edit, deactivate or delete such a job
+(409 `CONFLICT`), but Run Now and clone are allowed.
+
+Show `managed_by` as a "System" badge, and offer no edit, activate, deactivate or delete action
+for such a job. If the installed components do not read `managed_by`, the Engine's 409 is still
+the guard: show its message.
+
+<!-- /buildpad-backend -->
 ## Related
 
 - [create-cron](../create-cron/SKILL.md) — create a cron job through DaaS: schedule, sandboxed code, manual trigger, history.

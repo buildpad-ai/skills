@@ -437,6 +437,27 @@ Add a Vitest test for the route that covers the `401`, one allowed call with `fe
 one refusal; with step 6, add tests for `isAllowedRedirect` (exact match, loopback, a lookalike
 host such as `https://claude.ai.evil.example/api/mcp/auth_callback`, an empty variable). See [create-tests](../create-tests/SKILL.md).
 
+<!-- buildpad-backend: engine -->
+### Engine workflow and item-rights tools
+
+On an Engine project, the application's MCP server can offer case work, such as "what is in my
+inbox", "claim this case" or "return it with a remark". Write each of these tools as a call to
+the Engine's REST route with the user's own token, like every other tool in this route:
+
+| Tool's job | Engine route |
+|---|---|
+| My inbox | `GET /api/workflow-inbox?view=mine&fields=…` |
+| Commands I may run | `GET /api/workflow-instances/:id/commands` |
+| Run a command | `POST /api/workflow/transition` with `remark` |
+| Claim, release, assign | `POST /api/workflow-instances/:id/claim`, `/release`, `/assign` |
+| What may I do with this record | `GET /api/permissions/me/:collection/:id` |
+
+Never forward the project's MCP token to these routes (ES-2). The Engine's own MCP server already
+offers the same operations to developers (`daas_workflow_inbox`, `daas_workflow_assignee`,
+`daas_workflow_commands`, `daas_item_rights`). Those tools are for the developer's agent, not for
+the application's users.
+
+<!-- /buildpad-backend -->
 ## Checklist before you finish
 
 - [ ] No tool reads a service key or an administrator token.

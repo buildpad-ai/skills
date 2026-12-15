@@ -252,6 +252,26 @@ Then open `/workflows` signed in as a user with read on `daas_wf_definition`: th
 Then open `/workflows` signed in as a user with read on `daas_wf_definition`: the list loads (an empty Engine shows the empty state, not a load error). A load error on every list means `NEXT_PUBLIC_BUILDPAD_DAAS_URL` does not hold the Engine_URL, or the session has expired (sign in again). Do not change a cross-origin setting to fix it.
 <!-- /buildpad-backend -->
 
+<!-- buildpad-backend: engine -->
+## Engine: Inbox, Commands for Me and Versions
+
+On an Engine project the module's screens are the administration side. The people who work the
+cases need two more screens, built from the Engine's routes (the
+[create-workflow](../create-workflow/SKILL.md) skill has the routes, the event payloads and an
+inbox page to start from):
+
+- **Inbox:** `GET /api/workflow-inbox?view=mine|team&fields=…`, sorted by due date, with
+  **Claim** on unassigned rows (`POST /api/workflow-instances/:id/claim`).
+- **Case actions:** one button for each command of
+  `GET /api/workflow-instances/:id/commands`. Open a remark dialog when the command's
+  `remark_required` is true, then post `{ workflowInstanceId, commandName, remark }` to
+  `/api/workflow/transition`.
+
+A definition that sets `versioned` is edited as a draft and published with
+`POST /api/workflows/:id/publish`. Running instances keep their version. Never call the instance
+assignee an "assignment": the module's Assignments pages are the workflow-to-collection bindings.
+
+<!-- /buildpad-backend -->
 ## Related
 
 - [create-workflow](../create-workflow/SKILL.md) — create a workflow for a collection through DaaS, add the workflow fields, and place `WorkflowButton` on a form.

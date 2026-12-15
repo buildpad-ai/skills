@@ -183,6 +183,62 @@ const { list } = useFormDefinitions();
 
 For the full data model, conditions cookbook, storage strategies, and multi-tenant scope behaviour, read **[references/form-builder.instructions.md](references/form-builder.instructions.md)**.
 
+## Versions, Drafts, Print View and Permission by State
+
+These features are opt-in, and a form that was never published renders from `fb_definitions` as
+before. They need a `@buildpad/ui-forms` release that exports `FormVersionsPanel`,
+`FormPrintView` and `StatePermissionsEditor`. If the installed components do not export them,
+tell the developer to update the forms module, and stop.
+
+- **Collections:** `fb_form_versions` (`id`, `form`, `form_key`, `version` integer,
+  `effective_date` timestamp, `definition` json, `note`, `date_created`, `user_created`) and
+  `fb_submission_drafts` (`id`, `form_key`, `form_version`, `data` json, `user_created`,
+  `date_updated`). Add `fb_form_key` and `fb_form_version` to the target collection so each
+  submission records the version it was filled on.
+- **Publish:** the builder's Publish button, or `useFormVersions().publish({ draft, schema,
+  note, effectiveDate })`. It freezes the draft as the next version, and it is refused with
+  `FormPublishRefusedError` when a column-stored field is missing or has changed type.
+- **Render:** `<DynamicForm definitionId={id} version="current" enableDrafts />` for new
+  submissions (`version={3}` or `"draft"` also work). An existing submission renders with the
+  version it was stamped with.
+- **Read-only and print:** `<DynamicForm definitionId={id} itemId={itemId} readOnly />` or
+  `<FormPrintView definitionId={id} itemId={itemId} />`.
+- **Permission by state:** `StatePermissionsEditor` (the builder's permissions tab) maps workflow
+  state × policy to view or edit. On publish, it writes status-filtered `read` and `update` rules
+  through `/api/permissions`. It updates only the rules it wrote itself, and reports a
+  hand-written rule as a conflict.
+- **Edit by rights:** `<DynamicForm itemId={itemId} access="auto" />` disables the fields the user
+  may not write and hides those they may not read. The check only ever narrows: anything it
+  cannot evaluate gives read-only.
+- **Form elements:** the field `kind`s `decimal`, `phone`, `repeater`, `instruction` and
+  `divider` need no new column (`createFormElement(kind, field, { label })` from
+  `@/lib/buildpad/utils`).
+
+<!-- buildpad-backend: engine -->
+On an Engine project, give `access="auto"` the Engine's own decision for the record:
+`GET /api/permissions/me/:collection/:id` applies exactly the checks that the write will apply,
+including the row filter that permission by state writes.
+
+```tsx
+<DynamicForm
+  definitionId={definitionId}
+  itemId={caseId}
+  access="auto"
+  resolveItemRights={async ({ collection, itemId }) => {
+    const res = await fetch(`/api/permissions/me/${collection}/${itemId}`);
+    if (!res.ok) return { view: false, edit: false };
+    const { data } = await res.json();
+    return { view: data.read.access, edit: data.update.access, fields: data.fields };
+  }}
+/>
+```
+
+The answer's `version` is the record's version. To refuse a save that would overwrite someone
+else's change, send it as `If-Match` on `PATCH /api/items/:collection/:id`: a stale version is
+refused with 409 `VERSION_CONFLICT`. The Engine does not yet enforce a field's `required` or
+`validation` on writes, so keep the form's own validation. The workflow side (commands, remark,
+inbox) is in the [create-workflow](../create-workflow/SKILL.md) skill.
+<!-- /buildpad-backend -->
 ## See It Live
 
 Forms Storybook (port 6010): `pnpm --filter @buildpad/ui-forms storybook`. The `FormBuilder (DaaS)` story connects to a real DaaS instance via the storybook-host proxy.
