@@ -195,6 +195,8 @@ tell the developer to update the forms module, and stop.
   `fb_submission_drafts` (`id`, `form_key`, `form_version`, `data` json, `user_created`,
   `date_updated`). Add `fb_form_key` and `fb_form_version` to the target collection so each
   submission records the version it was filled on.
+  Create a unique index on `fb_form_versions` (`form_key`, `version`) so two publishes at
+  once cannot take the same number.
 - **Publish:** the builder's Publish button, or `useFormVersions().publish({ draft, schema,
   note, effectiveDate })`. It freezes the draft as the next version, and it is refused with
   `FormPublishRefusedError` when a column-stored field is missing or has changed type.
