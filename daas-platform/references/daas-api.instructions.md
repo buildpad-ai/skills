@@ -341,11 +341,15 @@ one more, `act.sub`, the service account's id.
 | 429 | (`errors[0].extensions.code`) | `REQUESTS_EXCEEDED` | more than 120 exchanges a minute by one caller: cache the token |
 | 503 | `service_unavailable` | `unexpected_failure` | the Engine could not read the person or write the audit row; no token was issued: retry later |
 
-What an exchanged token cannot do: send `X-Act-As` or `X-On-Behalf-Of`, or ask for another exchange
-(403 `TOKEN_EXCHANGE_CHAIN`); call `/api/auth/*`, `/auth/v1/*` other than `GET /auth/v1/user`, any
-write under `/api/users` or on `/api/items/daas_users`, or `/api/mcp` (403 `TOKEN_EXCHANGE_ROUTE`).
-So it can never become a session, change the person's email or password, or reach the Engine's own
-MCP endpoint.
+What an exchanged token can reach is an allow-list: the data routes `X-Act-As` admits (items, but no
+write on `daas_users`; files and folders; `GET /api/files/signed-url`; `POST /api/workflow/transition`;
+`GET /api/search`; scope item writes), plus `GET /auth/v1/user`, `GET /api/users/me`,
+`GET /api/permissions/me` and `GET /api/fields/:collection`. Every other route answers 403
+`TOKEN_EXCHANGE_ROUTE`: the session routes (`/api/auth/*`, `/auth/v1/*`), `POST
+/api/onboarding/customers`, writes under `/api/users`, `/api/mcp`, and anything else. Sending
+`X-Act-As` or `X-On-Behalf-Of` with it, or asking for another exchange, is 403 `TOKEN_EXCHANGE_CHAIN`.
+So it can never become a session, change the person's email or password, create a tenant in the
+person's name, or reach the Engine's own MCP endpoint.
 
 #### Node.js on the server
 
