@@ -300,7 +300,9 @@ POST /api/permissions/sets/form:visit_request/apply
 A collection opts in with `enforce_field_validation: true` on its meta (the Studio's collection
 settings switch; off by default, so existing projects are unchanged). Then every item create and
 update is checked against each field's `required` and `validation` (`validation_message` is the
-text). A refusal names every failing field:
+text). On an update only the fields the payload sends are checked: `required` fails only when the
+field is sent empty, and a clause naming an unsent field passes, so check the whole record on the
+client when a rule spans fields. A refusal names every failing field:
 
 ```json
 400 { "errors": [ { "message": "…", "extensions": {
