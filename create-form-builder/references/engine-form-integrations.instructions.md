@@ -113,8 +113,8 @@ the error is shown.
 
 - Route: `POST /api/form-actions/:service_name` with
   `{ "collection", "values": {...}, "item_id"? }`. Answer: 200 `{ "values": {...} }`.
-- The Engine runs the service only when it is active and its meta has `form_action: true`
-  (the Studio's "Form action" switch); otherwise 404 `FORM_ACTION_NOT_FOUND`. A failure or a
+- The Engine runs the service only when it is active and its top-level `form_action` field is `true`
+  (the Studio's "Form action" switch, or `PATCH /api/services/:id` with `{ "form_action": true }` — not inside `meta`); otherwise 404 `FORM_ACTION_NOT_FOUND`. A failure or a
   timeout answers 502 `FORM_ACTION_FAILED` with a safe message.
 - Write the service with the `create-service` skill. It must export `call(values, ctx)`, where
   `ctx` is `{ user, collection, item_id }`; `context.services.items` runs with the caller's rights.
