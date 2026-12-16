@@ -14,6 +14,29 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v19.0.0
+
+Generated apps learn the new xAnalytics connector (provider key `xanalytics`): web analytics added
+with one tracking script. Install it with `npx skills add buildpad-ai/skills#v19.0.0`. It is a MAJOR
+release, because what a Supabase project's agent reads changes (see **Supabase projects** below).
+No skill is added, removed or renamed, and the "Establish the backend first" procedure stays at
+version 1.
+
+- **`create-service`:** new reference `references/xanalytics.instructions.md`: the env vars
+  `XANALYTICS_KEY` (the public site id) and `XANALYTICS_BASE_URL`, pushed to Amplify like other
+  connectors; one `next/script` tag in the root layout and no backend code; what is tracked
+  automatically; custom events with `xa.track` and signed-in users with `xa.identify`; the cookies
+  and data kept, consent, and the CSP hosts; local (`localhost`) hits are dropped; the data is read
+  on the xAnalytics dashboard, not inside the app.
+- **`daas-platform`:** the third-party integrations row names xAnalytics as another client-side
+  script provider like Chisel, and the clarifying-question rule names it for "analytics".
+
+### Supabase projects
+
+- `create-service/references/xanalytics.instructions.md` is new: projects can connect xAnalytics.
+- `daas-platform/SKILL.md`: the third-party integrations row and the clarifying-question rule name
+  xAnalytics, so the agent adds its script instead of asking what "analytics" means.
+
 ## v18.1.0
 
 On an Engine project, the application's server acts as a person who is not signed in with

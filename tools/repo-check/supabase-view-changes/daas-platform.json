@@ -28,5 +28,11 @@
     "kind": "text",
     "reason": "The endpoint tables say `/api/users/me` carries all of the user's roles and list `/api/roles/me` as the primary role only, so an app no longer reads one role as all of them.",
     "release": "v18.0.0"
+  },
+  {
+    "path": "daas-platform/SKILL.md",
+    "kind": "text",
+    "reason": "The third-party integrations row names xAnalytics as another provider added with one client-side `<script>` tag and no backend code, like Chisel; the clarifying-question rule names xAnalytics as the connector for \"analytics\".",
+    "release": "v19.0.0"
   }
 ]

@@ -358,5 +358,11 @@
     "kind": "text",
     "reason": "The feedback connector is named Chisel, as its card now reads (it read \"Get Feedback\").",
     "release": "v13.0.0"
+  },
+  {
+    "path": "create-service/references/xanalytics.instructions.md",
+    "kind": "new-file",
+    "reason": "New connector reference for xAnalytics (the `xanalytics` connector), read when a project has that connector: one tracking script in the root layout, what it tracks, custom events, identify, personal data and consent, CSP, and that localhost hits are dropped.",
+    "release": "v19.0.0"
   }
 ]
