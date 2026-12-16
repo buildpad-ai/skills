@@ -564,5 +564,5 @@ import { useVersions, useWorkflowVersioning } from "@/lib/buildpad/hooks";
 - [Workflow versioning](references/workflow-versioning.instructions.md)
 - [Workflow components](references/workflow-components.instructions.md)
 <!-- buildpad-backend: engine -->
-- [Engine workflow operations](references/engine-workflow-operations.instructions.md) — versions, remark, commands for me, team, assignee and inbox, timers, item rights
+- [Engine workflow operations](references/engine-workflow-operations.instructions.md) — versions, remark, commands for me, team, assignee and inbox, timers, item rights, permission by state as a managed set, server-side field validation
 <!-- /buildpad-backend -->

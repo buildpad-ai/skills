@@ -1093,6 +1093,9 @@ On an Engine project these routes are served as well. Each one is opt-in, and th
 | POST | `/api/workflow-calendars/preview` | Due date as the timers compute it |
 | GET | `/api/permissions/me/:collection/:id` | The user's read, update and delete access and per-field rights on one record, with its `version` |
 | PATCH | `/api/items/:collection/:id` with `If-Match` | Refused with 409 `VERSION_CONFLICT` when the record changed since the `ETag` was read |
+| POST | `/api/permissions/sets/:set_key/apply` | Replace a managed permission set (`{rules, item, dry_run}`) and create `item` in one transaction (administrators) |
+| GET | `/api/permissions/sets/:set_key` | The rules of a managed permission set |
+| POST, PATCH | `/api/items/:collection[/:id]` | On a collection with `enforce_field_validation: true`, refused with 400 `FIELD_VALIDATION_FAILED` naming each failing field (`extensions.fields[{field, rule, message}]`) |
 
 <!-- /buildpad-backend -->
 ### Runtime Extensions

@@ -1,6 +1,6 @@
 ---
 name: Engine Workflow Operations
-description: Engine projects only — published workflow versions, remark-required commands, commands for the current user, owning team with assignee and inbox, state timers and their events, working calendars, transactional state write-back, and per-record rights, with an end-to-end application-review example.
+description: Engine projects only — published workflow versions, remark-required commands, commands for the current user, owning team with assignee and inbox, state timers and their events, working calendars, transactional state write-back, per-record rights, permission by state as a managed permission set, and server-side field validation, with an end-to-end application-review example.
 applyTo: "**/*.{ts,tsx,json}"
 ---
 
@@ -252,6 +252,66 @@ other:
 - Single-item GET and PATCH return an `ETag`.
 
 MCP: `daas_item_rights`, and `daas_update_item` with `if_match`.
+
+## Permission by state, published as one unit
+
+Permission by state is a set of ordinary permission rules: one `read` (and one `update` where a
+state is editable) per policy, each filtered on the record's state column. On an Engine project,
+publish them as a **managed permission set** so that the rules and the form version change
+together or not at all:
+
+```http
+POST /api/permissions/sets/form:visit_request/apply
+{
+  "rules": [
+    { "policy": "<officer policy id>", "collection": "fb_submissions", "action": "read",
+      "permissions": { "_and": [ { "fb_form_key": { "_eq": "visit_request" } },
+                                 { "status": { "_in": ["submitted", "in_review"] } } ] },
+      "fields": ["*"], "validation": null, "presets": null },
+    { "policy": "<officer policy id>", "collection": "fb_submissions", "action": "update",
+      "permissions": { "_and": [ { "fb_form_key": { "_eq": "visit_request" } },
+                                 { "status": { "_eq": "in_review" } } ] },
+      "fields": ["*"], "validation": null, "presets": null }
+  ],
+  "item": { "collection": "fb_form_versions", "data": { "form_key": "visit_request", "version": 4, "…": "…" } },
+  "dry_run": false
+}
+```
+
+```json
+{ "data": { "set_key": "form:visit_request", "removed": 2, "created": ["…", "…"], "item": { "id": "…" } } }
+```
+
+- In one transaction the Engine deletes every rule tagged with the set key, inserts the given
+  rules with that tag, and creates `item` (if given) through the normal item create with the
+  caller's rights. Any failure rolls all of it back, so never write these rules one by one through
+  `/api/permissions`.
+- Only a host or tenant administrator may apply a set. The key matches
+  `^[a-z0-9][a-z0-9:_.-]{0,127}$`; use `form:<form key>`.
+- `dry_run: true` answers the same counts and writes nothing: show it before publishing.
+- Rules made through the ordinary `/api/permissions` routes are never touched, and a managed rule
+  keeps its tag through transport (Move, Promote). `GET /api/permissions/sets/:set_key` lists the
+  set's rules; the Studio shows them read-only with a **Managed** badge.
+- The model is permissive: a state that grants nothing gives no access, and there is no deny
+  rule. Keep the form key in every filter when several forms share one submission collection.
+
+## Server-side field validation
+
+A collection opts in with `enforce_field_validation: true` on its meta (the Studio's collection
+settings switch; off by default, so existing projects are unchanged). Then every item create and
+update is checked against each field's `required` and `validation` (`validation_message` is the
+text). A refusal names every failing field:
+
+```json
+400 { "errors": [ { "message": "…", "extensions": {
+  "code": "FIELD_VALIDATION_FAILED",
+  "fields": [ { "field": "email", "rule": "validation", "message": "Enter a valid email" },
+              { "field": "applicant_name", "rule": "required", "message": "…" } ] } } ] }
+```
+
+Turn it on for the submission collection, not for `fb_submission_drafts`: a draft is partly
+filled on purpose. Show the errors next to their fields with `fieldValidationErrors(err)` from
+`@buildpad/utils`.
 
 ## End to end: an application review
 
