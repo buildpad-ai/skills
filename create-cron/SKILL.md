@@ -639,6 +639,28 @@ A job never runs twice at once. A run takes the job's lock first; a run that fin
 Default: **100 rows per job** (`CRON_HISTORY_RETENTION`, set by the Engine's operator). Older rows of that job are removed after each run.
 <!-- /buildpad-backend -->
 
+<!-- buildpad-backend: engine -->
+## Engine: The Workflow Timers Job
+
+On an Engine project, never write a cron job that scans workflow instances for due dates. A
+state's `timers` do that through the system-managed **Workflow timers** job
+(`managed_by: "workflow-timers"`), which the Engine creates itself. Its body is:
+
+```js
+const result = await services.workflows.runTimers();
+console.log(result.checked + ' checked · ' + result.overdue + ' overdue · ' + result.due_soon + ' due soon · ' + result.inactive + ' inactive');
+return result;
+```
+
+- `services.workflows.runTimers()` is open to administrators only. A cron run's system principal
+  is one.
+- The job publishes `workflow.due_soon`, `workflow.overdue` and `workflow.inactive` once per point.
+  To act on them, subscribe an action hook to those events (the
+  [create-workflow](../create-workflow/SKILL.md) skill).
+- Updating, deactivating or deleting the job through `/api/cron/:id`, the `cron` MCP tool or
+  `services.cron` is refused with 409. Running it now is allowed.
+
+<!-- /buildpad-backend -->
 ## References
 
 - [Cron expressions & sandbox](references/cron-sandbox.instructions.md)

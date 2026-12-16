@@ -524,6 +524,26 @@ There is no MCP action for running a transition; use `POST /api/workflow/transit
 
 Surface any failures here to the user — do not stop at "the MCP calls returned 200."
 
+<!-- buildpad-backend: engine -->
+## Versions, Remarks, Teams, Inbox and Timers
+
+On an Engine project a workflow can also do the following:
+
+- publish numbered, immutable versions (`versioned`, `POST /api/workflows/:id/publish`);
+- require a remark on a command (`remark_required`);
+- tell the user which commands they may run now (`GET /api/workflow-instances/:id/commands`);
+- give each state an owning team, whose members claim instances and work from an inbox
+  (`GET /api/workflow-inbox`);
+- send `workflow.due_soon`, `workflow.overdue` and `workflow.inactive` from state timers, through
+  the system-managed **Workflow timers** cron job;
+- write the state field in the transition's own transaction (`state_field` on the binding).
+
+Each is opt-in. The person working on an instance is its *assignee*: never call it an
+assignment, which is the workflow-to-collection binding. The routes, MCP tools, event payloads and
+an end-to-end application-review example (timers, a remark on Return, an inbox screen) are in
+[Engine workflow operations](references/engine-workflow-operations.instructions.md).
+
+<!-- /buildpad-backend -->
 ## Common Patterns
 
 - **Simple Draft/Published**: 2 states, 2 commands
@@ -543,3 +563,6 @@ import { useVersions, useWorkflowVersioning } from "@/lib/buildpad/hooks";
 - [Workflow JSON schema](references/workflow-schema.instructions.md)
 - [Workflow versioning](references/workflow-versioning.instructions.md)
 - [Workflow components](references/workflow-components.instructions.md)
+<!-- buildpad-backend: engine -->
+- [Engine workflow operations](references/engine-workflow-operations.instructions.md) — versions, remark, commands for me, team, assignee and inbox, timers, item rights
+<!-- /buildpad-backend -->

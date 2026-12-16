@@ -16,5 +16,11 @@
     "kind": "text",
     "reason": "Every page the Buildpad CLI scaffolds is under `app/[lang]/` since CLI 2.3: the authenticated route group is `app/[lang]/(authenticated)/`.",
     "release": "v12.0.0"
+  },
+  {
+    "path": "create-form-builder/SKILL.md",
+    "kind": "text",
+    "reason": "A new section, Versions, Drafts, Print View and Permission by State: publishing form versions, drafts, the read-only and print views, permission by workflow state, edit by rights and the form elements, from the @buildpad/ui-forms release that exports them.",
+    "release": "unreleased"
   }
 ]
