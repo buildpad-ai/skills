@@ -281,7 +281,7 @@ an application with a required remark, and each officer works from an inbox.
 7. **Inbox screen.**
 
 ```tsx
-// app/(authenticated)/inbox/page.tsx
+// app/[lang]/(authenticated)/inbox/page.tsx
 'use client';
 import { useEffect, useState } from 'react';
 import { Badge, Button, Group, SegmentedControl, Table, Text } from '@mantine/core';
