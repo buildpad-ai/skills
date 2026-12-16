@@ -240,6 +240,13 @@ else's change, send it as `If-Match` on `PATCH /api/items/:collection/:id`: a st
 refused with 409 `VERSION_CONFLICT`. The Engine does not yet enforce a field's `required` or
 `validation` on writes, so keep the form's own validation. The workflow side (commands, remark,
 inbox) is in the [create-workflow](../create-workflow/SKILL.md) skill.
+
+On an Engine project forms also offer searchable fields (one indexed column with the same key in
+every form, `fb_searchable_fields`), search across submission collections
+(`POST /api/search/items`), parent and child forms (an `immutable` parent field), API integration
+fields that call a `form_action` custom service (`POST /api/form-actions/:service_name`), and
+carrying the `fb_*` configuration rows in revisions (`config_collection`). Each is in
+[Engine form integrations](references/engine-form-integrations.instructions.md).
 <!-- /buildpad-backend -->
 ## See It Live
 
