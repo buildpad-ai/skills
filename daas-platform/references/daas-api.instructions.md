@@ -1097,6 +1097,19 @@ On an Engine project these routes are served as well. Each one is opt-in, and th
 | GET | `/api/permissions/sets/:set_key` | The rules of a managed permission set |
 | POST, PATCH | `/api/items/:collection[/:id]` | On a collection with `enforce_field_validation: true`, refused with 400 `FIELD_VALIDATION_FAILED` naming each failing field (`extensions.fields[{field, rule, message}]`) |
 
+### Form Integrations
+
+On an Engine project these routes and meta flags are served as well. The `create-form-builder`
+skill's reference `engine-form-integrations` describes them with examples.
+
+| Method | Endpoint or flag | Description |
+| ------ | ---------------- | ----------- |
+| POST | `/api/search/items` | `{sources (1–16), filter, fields, sort, limit ≤ 200, offset}` over several collections, each read with the caller's rights; `meta.skipped` names the sources the caller cannot read |
+| POST | `/api/form-actions/:service_name` | `{collection, values, item_id?}` → `{values}` from an active custom service whose top-level `form_action` is `true` (set with `PATCH /api/services/:id` `{form_action: true}`); 404 `FORM_ACTION_NOT_FOUND`, 502 `FORM_ACTION_FAILED` |
+| — | field meta `type_locked: true` | A type change through the schema API is refused with 409 `FIELD_TYPE_LOCKED` |
+| — | field meta `immutable: true` | Set on create; an update that changes it is refused with 400 `FIELD_IMMUTABLE`, administrators too |
+| — | collection meta `config_collection: true`, `config_key` | The revision document carries the collection's rows, keyed by `config_key` (a column, or an array of columns) |
+
 <!-- /buildpad-backend -->
 ### Runtime Extensions
 

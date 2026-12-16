@@ -265,6 +265,13 @@ leaves both unchanged. Do not write these rules one by one through `/api/permiss
 shapes, the dry run and the answer are in
 [Engine workflow operations](../create-workflow/references/engine-workflow-operations.instructions.md#permission-by-state-published-as-one-unit).
 
+On an Engine project forms also offer searchable fields (one indexed column with the same key in
+every form, `fb_searchable_fields`), search across submission collections
+(`POST /api/search/items`), parent and child forms (an `immutable` parent field), API integration
+fields that call a `form_action` custom service (`POST /api/form-actions/:service_name`), and
+carrying the `fb_*` configuration rows in revisions (`config_collection`). Each is in
+[Engine form integrations](references/engine-form-integrations.instructions.md).
+
 The workflow side (commands, remark, inbox) is in the
 [create-workflow](../create-workflow/SKILL.md) skill.
 <!-- /buildpad-backend -->
