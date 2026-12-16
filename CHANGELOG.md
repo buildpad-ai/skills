@@ -14,6 +14,48 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v20.0.0
+
+On an Engine project, workflows gain published versions, required remarks, teams with an inbox,
+timers and per-record rights, and the form builder gains versions, drafts, a print view and
+permission by workflow state. Install it with `npx skills add buildpad-ai/skills#v20.0.0`. The
+workflow features are in Engine ledger entries 262 to 265. It is a MAJOR release, because an
+existing file that a Supabase project's agent reads changes (see **Supabase projects** below). No
+skill is added, removed or renamed, and the "Establish the backend first" procedure stays at
+version 1.
+
+- **`create-form-builder`:** a new section, "Versions, Drafts, Print View and Permission by State",
+  for both kinds of project. Each feature is opt-in and needs a `@buildpad/ui-forms` release that
+  exports `FormVersionsPanel`, `FormPrintView` and `StatePermissionsEditor`. It covers the
+  collections `fb_form_versions` (with a unique index on `form_key`, `version`) and
+  `fb_submission_drafts`, publishing, rendering a version, the read-only and print views, permission
+  by workflow state, `access="auto"` and the new form elements. On an Engine project
+  `resolveItemRights` reads `GET /api/permissions/me/:collection/:id`, and `If-Match` refuses a
+  stale save with 409 `VERSION_CONFLICT`.
+- **`create-workflow`:** a new reference for Engine projects, `engine-workflow-operations`:
+  published versions, commands that require a remark, the commands the user may run now, the state
+  field written in the transition's transaction (`state_field`), an owning team for each state with
+  claim, release, assign and an inbox, timers with their events and working calendars, and the
+  user's rights on one record, with an end-to-end application-review example.
+- **`add-workflows`:** the inbox and case-action screens, and how a versioned definition is
+  published. Engine text only.
+- **`add-cron`, `create-cron`:** the system-managed **Workflow timers** job, which the Engine creates
+  and which cannot be edited, deactivated or deleted (409). Never write a cron job that scans
+  instances for due dates. Engine text only.
+- **`add-mcp-server`:** the Engine routes for case-work tools in the application's own MCP server,
+  called with the user's own token. Engine text only.
+- **`daas-platform`:** the API and MCP tool references list the new routes and tools. Engine text
+  only.
+
+### Supabase projects
+
+This file changes, with its reason:
+
+- `create-form-builder/SKILL.md` (text): a new section, Versions, Drafts, Print View and Permission
+  by State: publishing form versions, drafts, the read-only and print views, permission by workflow
+  state, edit by rights and the form elements, from the `@buildpad/ui-forms` release that exports
+  them.
+
 ## v19.0.0
 
 Generated apps learn the new xAnalytics connector (provider key `xanalytics`): web analytics added
