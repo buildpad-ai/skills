@@ -14,6 +14,23 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v20.1.0
+
+On an Engine project, a hook can check the caller's rights without reading the access tables. Install
+it with `npx skills add buildpad-ai/skills#v20.1.0`. It is a MINOR release: only text for Engine
+projects changes. No skill is added, removed or renamed, and the "Establish the backend first"
+procedure stays at version 1.
+
+- **`hooks-extensions`:** documents `context.accountability.policies` and `context.accountability.moduleKeys`
+  (Engine after 1.1.0-dev.6.3, ledger entry 290): the caller's effective policy ids and module access keys
+  at `context.resourceUri`, root grants included. A hook guards with
+  `admin || moduleKeys.includes(key)` instead of reading `daas_access` / `daas_role_policies`, whose
+  scoped reads cannot see root grants (`daas_role_policies` is a transitional view to be dropped).
+  Also says that `context.resourceUri` is filled on writes to an unscoped collection made with
+  `X-Resource-Uri` (Engine 1.1.0-dev.6.3, entry 277).
+- **`grant-module-access`:** points a hook to `context.accountability.moduleKeys` in place of
+  `/api/permissions/me`.
+
 ## v20.0.0
 
 On an Engine project, workflows gain published versions, required remarks, teams with an inbox,

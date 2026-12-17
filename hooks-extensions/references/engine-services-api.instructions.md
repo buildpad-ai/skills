@@ -432,7 +432,7 @@ Keys are upper-cased; an empty value is left out. The Engine's own credentials (
 | `services` | ✅ direct | ✅ direct | ✅ direct | ✅ via `context.services` |
 | `payload` | ✅ (data being written, rows read, or the query) | ❌ | ❌ | ❌ |
 | `meta` | ✅ `{ event, collection }`, `keys` on update/delete | ✅ `{ event, collection, key, keys, payload }` as the event carries them | ❌ | ❌ |
-| `context` | ✅ `{ accountability, resourceUri, services }` | ✅ `{ accountability, resourceUri, services }` | ✅ `{ jobId, jobName, triggeredBy, runId, scheduledAt }` | ✅ `{ services, env, accountability }` |
+| `context` | ✅ `{ accountability, resourceUri, services }` (`accountability.policies` / `moduleKeys`: effective rights at `resourceUri`, Engine after 1.1.0-dev.6.3 (ledger entry 290)) | ✅ `{ accountability, resourceUri, services }` (same) | ✅ `{ jobId, jobName, triggeredBy, runId, scheduledAt }` | ✅ `{ services, env, accountability }` |
 | `console` | ✅ | ✅ | ✅ | ❌ (✅ in its tests) |
 | `JSON` | ✅ | ✅ | ✅ | ✅ |
 | `Date` | ✅ | ✅ | ✅ | ✅ |

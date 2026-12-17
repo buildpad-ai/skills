@@ -266,6 +266,7 @@ export async function GET() {
   // ... generate export
 }
 ```
+**In an Engine hook**, do not call `/api/permissions/me` or read `daas_access` / `daas_role_policies`: use `context.accountability.moduleKeys` (Engine after 1.1.0-dev.6.3 (ledger entry 290)), the caller's effective keys at the request's scope with root grants included — `context.accountability.admin || context.accountability.moduleKeys.includes('reports:export')`. See the `hooks-extensions` skill.
 <!-- /buildpad-backend -->
 
 ---
