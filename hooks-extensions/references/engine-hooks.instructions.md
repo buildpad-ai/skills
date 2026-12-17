@@ -184,14 +184,36 @@ Runtime extensions are hooks stored in the Engine that can be created, checked, 
     role: 'role-uuid',
     roles: ['role-uuid'],            // every role the caller holds
     admin: false,
-    app: true
+    app: true,
+    policies: ['policy-uuid'],       // effective policy ids at resourceUri (root grants included)
+    moduleKeys: ['cpg:campaign_create'] // effective module access keys at resourceUri
   },
-  resourceUri: 'tenant-scope-uri',   // the caller's tenant scope
+  resourceUri: 'tenant-scope-uri',   // the admitted tenant, or null (root)
   services: { /* the same object as services */ }
 }
 ```
 
 A hook runs as the caller who fired it (the system account when there is none), in that caller's tenant. `services.items` inside it is checked against the caller's grants; `{ elevated: true }` checks as an administrator while the audit trail still names the caller.
+
+`context.resourceUri` is the tenant the request was admitted to, or null when none was asserted. Since Engine 1.1.0-dev.6.3 (ledger entry 277) this holds on an **unscoped** collection too: a write to it with `X-Resource-Uri` gives the hook that tenant (a tenant the caller holds no assignment for is refused 403 before the hook), and the hook's `services`, elevated included, read scoped collections in it.
+
+### Checking the caller's rights in a hook
+
+`context.accountability.policies` and `context.accountability.moduleKeys` (Engine after 1.1.0-dev.6.3 (ledger entry 290)) are the caller's **effective** policy ids and module access keys at `context.resourceUri`, resolved by the Engine's enforcer exactly as for access decisions: a policy granted at the root or at an ancestor node counts at every node beneath it, and with `resourceUri` null they are resolved at the root. Guard on them:
+
+```js
+// filter on cpg_campaigns.items.create
+const a = context.accountability;
+if (!a.admin && !a.moduleKeys.includes('cpg:campaign_create')) {
+  throw new HookError('You cannot create campaigns', 403, 'FORBIDDEN');
+}
+return payload;
+```
+
+- Do **not** rebuild the rights by reading `daas_user_roles`, `daas_access`, `daas_policies` or `daas_role_policies` from a hook. Those reads are scoped like any data read — confined to the request's node and beneath — so role-to-policy grants stored at the root are invisible there and the hook concludes the caller holds nothing. `daas_role_policies` is also a transitional view that will be dropped.
+- Both are always arrays. The system account (cron jobs, background writes) gets `[]` with `admin: true`. An administrator keeps `admin: true` and gets only what their policies grant, so test `admin` first.
+- They are resolved only when a hook runs, once per emission. Custom services (`services.custom`) do not get them; pass them in from the hook.
+- On an older Engine both are `undefined`: write `(a.moduleKeys || [])` if the hook must run on both.
 
 ### Services Available in Extensions
 
