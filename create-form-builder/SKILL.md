@@ -208,13 +208,31 @@ tell the developer to update the forms module, and stop.
 - **Permission by state:** `StatePermissionsEditor` (the builder's permissions tab) maps workflow
   state × policy to view or edit. On publish, it writes status-filtered `read` and `update` rules
   through `/api/permissions`. It updates only the rules it wrote itself, and reports a
-  hand-written rule as a conflict.
+  hand-written rule as a conflict. Each cell also has a records scope: `all` (default), `own`
+  (records the user created, `user_created = $CURRENT_USER`) or `team` (the record's
+  `team_field` equals the user's `user_team_field`, both set on the form's workflow binding). A
+  scoped cell's rule is `{ _and: [{ status: { _in } }, <scope filter>] }`; a `team` cell with no
+  `team_field` grants nothing.
 - **Edit by rights:** `<DynamicForm itemId={itemId} access="auto" />` disables the fields the user
   may not write and hides those they may not read. The check only ever narrows: anything it
   cannot evaluate gives read-only.
-- **Form elements:** the field `kind`s `decimal`, `phone`, `repeater`, `instruction` and
-  `divider` need no new column (`createFormElement(kind, field, { label })` from
-  `@/lib/buildpad/utils`).
+- **Form elements:** the field `kind`s `decimal`, `email`, `phone`, `repeater`, `instruction`
+  and `divider` need no new column (`createFormElement(kind, field, { label })` from
+  `@/lib/buildpad/utils`). An `email` or `phone` element carries its format check as its
+  `validation` rule (`emailValidationRule(field)`, `phoneValidationRule(field, pattern)`; pass
+  `E164_PHONE_PATTERN` for strict international numbers).
+- **File limits:** a file field's `file_limits` (`accept` such as `image/*,.pdf`, `max_size` in
+  bytes, `max_files`) is checked before anything is uploaded (`checkFileLimits`). Publishing a
+  form version writes the builder's limits onto the file field's own options
+  (`withFieldFileLimits`: `file_limits` plus the browser spelling `accept`, `maxSize`,
+  `maxFiles`; other options kept; a field with no builder limits keeps its own), so every writer
+  meets them, not only the form. Who may open the file follows the permission on the submission.
+- **Standard submission collection:** create it with `submissionCollectionSpec()` (default
+  `fb_submissions`: `fb_form_key`, `fb_form_version`, `submitter`, `submitting_org`,
+  `submitted_at`, `priority`, `status`, `parent_collection`, `parent_id`, and one JSON column
+  `extras`), with `formVersionsCollectionSpec()` and `submissionDraftsCollectionSpec()`, or let
+  `ensureFormCollections` create the missing ones. Several forms share one submission
+  collection; `fb_form_key` tells them apart.
 
 <!-- buildpad-backend: engine -->
 On an Engine project, give `access="auto"` the Engine's own decision for the record:
@@ -237,9 +255,84 @@ including the row filter that permission by state writes.
 
 The answer's `version` is the record's version. To refuse a save that would overwrite someone
 else's change, send it as `If-Match` on `PATCH /api/items/:collection/:id`: a stale version is
-refused with 409 `VERSION_CONFLICT`. The Engine does not yet enforce a field's `required` or
-`validation` on writes, so keep the form's own validation. The workflow side (commands, remark,
-inbox) is in the [create-workflow](../create-workflow/SKILL.md) skill.
+refused with 409 `VERSION_CONFLICT`.
+
+**Server-side checks are opt-in.** None of these changes an existing project until you turn it
+on; turn each on where the form needs it, and say so to the developer.
+
+- **`enforce_field_validation: true`** on the submission collection's meta (Studio: the
+  collection's "Enforce field validation on the server" switch; not on `fb_submission_drafts`:
+  drafts are partly filled on purpose). The Engine then checks each field's `required` and
+  `validation`, the column type (2.5 into an integer is refused), length, choices, and the form
+  version's own element checks (email, phone, patterns) on the JSON `extras`, against the version
+  the submission is stamped with. It refuses with 400 `FIELD_VALIDATION_FAILED`: the top message
+  names the fields (`Validation failed for email, phone: …`) and `extensions.fields[]` holds
+  `{ field, rule, message }`. Show them next to their fields with `fieldValidationErrors(err)`
+  (DynamicForm does this). The shared `fb_submissions` can keep it on: a form key with no
+  published version is checked against the collection's rules only.
+- **`file_limits`** in a file or files field's options
+  (`PATCH /api/fields/:collection/:field` with
+  `{ "meta": { "options": { "file_limits": { "accept": ".pdf,image/*", "max_size": 1048576, "max_files": 2 } } } }`).
+  The files interface checks them before uploading, and the Engine refuses an item write that
+  would attach a file outside them (400 `FIELD_VALIDATION_FAILED`, rule `file_size`, `file_type`
+  or `file_count`), administrators included.
+- **`file_access: "record"`** in the same options: a non-administrator then reads an attached
+  file (on `/api/files`, the asset, signed URLs and `?fields=<field>.daas_files_id.*`) when they
+  uploaded it or may read a record it is attached to, whatever their `daas_files` rule says. They
+  still need some `read` permission on `daas_files`. Without it, files follow the `daas_files`
+  rule as before.
+- **Junction of a files field.** `CollectionForm` and the files interface find the junction from
+  `/api/relations`, so any junction name works. To pin it, set the field options
+  `junction_collection`, `junction_field_current` and `junction_field_related`. "Add existing"
+  with `libraryScope: "related"` needs an Engine whose `GET /api/files` accepts `_or` and `_in`
+  (a 400 there means the Engine is too old).
+
+**Stock components for the rest of the case screen** (add each with `npx @buildpad/cli add <name>`;
+do not hand-write a substitute):
+
+- **API integration groups:** `DynamicForm` renders them and sends the form key as `form`; on a
+  hand-placed `ApiIntegrationGroup` pass `formKey`. The Engine runs the service only when it is in
+  a published version of that form (else 403 `FORM_ACTION_NOT_ON_FORM`), so two forms on one
+  collection cannot call each other's services. A service's `{ "$error": { "message", "field" } }`
+  is shown under that field.
+- **`revision-history`** (`<RevisionHistory collection={c} itemId={id} />`): the record's change
+  history from `/api/revisions`.
+- **`export-button`** (`<ExportButton collection={c} fields={[...]} filter={...} formats={['csv','json']} />`):
+  `POST /api/utils/export/:collection` with the user's own read rights; the Engine writes an
+  `export` activity entry, and only the requester (and administrators) can read the file.
+- **`config-transfer`** (`<ConfigTransferPanel />`): the project's configuration revisions
+  (publish, download), import, dry run with the change plan and conflicts, apply, and import
+  state, over `/api/config-transfer`. Put it on an admin-only page; Studio has no such screen.
+  Publishing and reading revisions need the project administrator or the module access key
+  `config:transfer`; import, dry run and apply need the project administrator. Each is an
+  activity entry (`collection` `daas_config_transfer`). A dry run's `local_object` conflicts
+  (an object of the import that this project already holds under another id, such as a
+  re-import of the project's own revision) get a per-object choice in the panel: adopt the
+  existing object (the dry run's `id_map_proposals`) or create a new one. The panel sends the
+  choices to `POST /api/config-transfer/id-map` and repeats the dry run.
+- **Reading history and the audit trail:** add the module access key `audit:read` to the
+  officer's policy (`{ "module_access": { "audit:read": true } }`) rather than hand-written
+  `read` grants on `daas_revisions` and `daas_activity`. It reads the history of records the user
+  may read, and activity of collections they may read (without IP and user agent), plus the
+  `daas_config_transfer` entries.
+
+**Publishing permission by state.** On the Engine, publish the state rules and the new
+`fb_form_versions` row together with
+`POST /api/permissions/sets/form:<form key>/apply` (`{ rules, item, dry_run }`, administrators
+only): one transaction replaces every rule of the set and creates the version, and any failure
+leaves both unchanged. Do not write these rules one by one through `/api/permissions`. The rule
+shapes, the dry run and the answer are in
+[Engine workflow operations](../create-workflow/references/engine-workflow-operations.instructions.md#permission-by-state-published-as-one-unit).
+
+On an Engine project forms also offer searchable fields (one indexed column with the same key in
+every form, `fb_searchable_fields`), search across submission collections
+(`POST /api/search/items`), parent and child forms (an `immutable` parent field), API integration
+fields that call a `form_action` custom service (`POST /api/form-actions/:service_name`), and
+carrying the `fb_*` configuration rows in revisions (`config_collection`). Each is in
+[Engine form integrations](references/engine-form-integrations.instructions.md).
+
+The workflow side (commands, remark, inbox) is in the
+[create-workflow](../create-workflow/SKILL.md) skill.
 <!-- /buildpad-backend -->
 ## See It Live
 
