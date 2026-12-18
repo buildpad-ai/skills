@@ -14,6 +14,46 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v21.0.0
+
+On an Engine project, the SG Enable gap fixes: the stock workflow inbox and its hooks, a protected
+state column, the form builder's server-side opt-ins, form-bound API integration groups, and stock
+components for history, export and configuration transfer. Install it with
+`npx skills add buildpad-ai/skills#v21.0.0`. The Engine side is in ledger entries 278 to 286 and
+296 to 303. It is a MAJOR release, because an existing file that a Supabase project's agent reads
+changes (see **Supabase projects** below). No skill is added, removed or renamed, and the
+"Establish the backend first" procedure stays at version 1.
+
+- **`create-workflow`:** the application-review example uses the stock `WorkflowInbox` (`fields`,
+  `fieldLabels`, `showFilters`, `enableBulkReassign`, `currentUserId` from the session) and the
+  `workflows-routes` inbox pages instead of a hand-built table, and names the
+  `useWorkflowInstances()` hooks `claimInstance`, `releaseInstance`, `assignInstance` and
+  `reassignInstances`. A binding's `state_field` makes the Engine the column's only writer (403
+  `WORKFLOW_STATE_FIELD_PROTECTED` for a non-administrator's PATCH; the create answer carries the
+  initial state). Also `?include_unavailable=true` on the commands list, `definition_version` in
+  `workflow.transition`, the timer test hook `POST /api/workflows/timers/advance`, and the batch
+  rights read `GET /api/permissions/me/:collection?ids=`. Engine text only.
+- **`create-form-builder`:** on an Engine project, the server-side opt-ins
+  (`enforce_field_validation`, `file_limits`, `file_access: "record"`) and the files junction
+  options; API integration groups send the form key (403 `FORM_ACTION_NOT_ON_FORM`, `$error` with a
+  field); the stock `revision-history`, `export-button` and `config-transfer` components; the
+  `audit:read` key for history and audit reads; and the project-level `/api/config-transfer`
+  routes, where the `config:transfer` key publishes and reads and only the project administrator
+  imports, dry-runs and applies. For both kinds of project, the form elements gain the email and
+  phone format checks, file limits and the standard submission collection.
+- **`hooks-extensions`:** `POST /api/utils/export/:collection` writes an `export` activity entry
+  and its file is readable only by its requester and administrators. Engine text only.
+- **`daas-platform`:** the API reference lists the config-transfer routes and the `audit:read`
+  key. Engine text only.
+
+### Supabase projects
+
+This file changes, with its reason:
+
+- `create-form-builder/SKILL.md` (text): the Versions, Drafts, Print View and Permission by State
+  section adds the email and phone format checks on form elements, file limits and the standard
+  submission collection, from the `@buildpad/ui-forms` release that exports them.
+
 ## v20.1.0
 
 On an Engine project, a hook can check the caller's rights without reading the access tables. Install

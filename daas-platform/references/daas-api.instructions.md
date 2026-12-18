@@ -1283,6 +1283,30 @@ See the [create-service skill](../../create-service/SKILL.md). Cron jobs, custom
 | GET    | `/api/logs/stream`           | Stream server log entries                    |
 | DELETE | `/api/logs`                  | Clear the server log buffer (admin)          |
 
+On the Engine, reading `/api/revisions` and `/api/activity` needs a `read` grant on
+`daas_revisions` / `daas_activity`, or the module access key `audit:read` on the user's policy
+(`{ "module_access": { "audit:read": true } }`; preferred). A holder reads the revisions of items
+they may read and the activity of collections they may read (no `ip` or `user_agent`).
+`POST /api/utils/export/:collection` writes an `export` activity entry, and its file is readable
+only by its requester and administrators.
+
+### Configuration export and import (Engine)
+
+| Method | Endpoint | Who |
+| ------ | -------- | --- |
+| POST | `/api/config-transfer/revisions` | Project administrator or `config:transfer` key: publish this project's configuration |
+| GET | `/api/config-transfer/revisions[/{number}]` | Administrator or `config:transfer`: list / read (the export document) |
+| POST | `/api/config-transfer/imported-revisions` | Project administrator: import a document |
+| GET | `/api/config-transfer/imported-revisions[/{number}]` | Administrator or `config:transfer` |
+| POST | `/api/config-transfer/imported-revisions/{number}/dry-run` | Project administrator |
+| POST | `/api/config-transfer/imported-revisions/{number}/apply` | Project administrator |
+| GET | `/api/config-transfer/import-runs/{run}` | Administrator or `config:transfer`: poll a run and its plan |
+| GET | `/api/config-transfer/import-state` | Administrator or `config:transfer` |
+
+Each publish, import, dry run and apply is an activity entry with `collection`
+`daas_config_transfer`. The screen is the stock UI component `config-transfer`; the Studio has
+none. Details: the `create-form-builder` skill's Engine form integrations.
+
 ### Settings
 
 | Method | Endpoint                 | Description                              |

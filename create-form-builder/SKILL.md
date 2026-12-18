@@ -250,12 +250,59 @@ The answer's `version` is the record's version. To refuse a save that would over
 else's change, send it as `If-Match` on `PATCH /api/items/:collection/:id`: a stale version is
 refused with 409 `VERSION_CONFLICT`.
 
-**Server-side validation.** Set `enforce_field_validation: true` on the submission collection's
-meta (not on `fb_submission_drafts`: drafts are partly filled on purpose). The Engine then checks
-every field's `required` and `validation` on create and update, and refuses with 400
-`FIELD_VALIDATION_FAILED`, naming each failing field in `extensions.fields`. Keep the form's own
-validation for quick feedback, and show the server's errors next to their fields with
-`fieldValidationErrors(err)`.
+**Server-side checks are opt-in.** None of these changes an existing project until you turn it
+on; turn each on where the form needs it, and say so to the developer.
+
+- **`enforce_field_validation: true`** on the submission collection's meta (Studio: the
+  collection's "Enforce field validation on the server" switch; not on `fb_submission_drafts`:
+  drafts are partly filled on purpose). The Engine then checks each field's `required` and
+  `validation`, the column type (2.5 into an integer is refused), length, choices, and the form
+  version's own element checks (email, phone, patterns) on the JSON `extras`, against the version
+  the submission is stamped with. It refuses with 400 `FIELD_VALIDATION_FAILED`: the top message
+  names the fields (`Validation failed for email, phone: …`) and `extensions.fields[]` holds
+  `{ field, rule, message }`. Show them next to their fields with `fieldValidationErrors(err)`
+  (DynamicForm does this). The shared `fb_submissions` can keep it on: a form key with no
+  published version is checked against the collection's rules only.
+- **`file_limits`** in a file or files field's options
+  (`PATCH /api/fields/:collection/:field` with
+  `{ "meta": { "options": { "file_limits": { "accept": ".pdf,image/*", "max_size": 1048576, "max_files": 2 } } } }`).
+  The files interface checks them before uploading, and the Engine refuses an item write that
+  would attach a file outside them (400 `FIELD_VALIDATION_FAILED`, rule `file_size`, `file_type`
+  or `file_count`), administrators included.
+- **`file_access: "record"`** in the same options: a non-administrator then reads an attached
+  file (on `/api/files`, the asset, signed URLs and `?fields=<field>.daas_files_id.*`) when they
+  uploaded it or may read a record it is attached to, whatever their `daas_files` rule says. They
+  still need some `read` permission on `daas_files`. Without it, files follow the `daas_files`
+  rule as before.
+- **Junction of a files field.** `CollectionForm` and the files interface find the junction from
+  `/api/relations`, so any junction name works. To pin it, set the field options
+  `junction_collection`, `junction_field_current` and `junction_field_related`. "Add existing"
+  with `libraryScope: "related"` needs an Engine whose `GET /api/files` accepts `_or` and `_in`
+  (a 400 there means the Engine is too old).
+
+**Stock components for the rest of the case screen** (add each with `npx @buildpad/cli add <name>`;
+do not hand-write a substitute):
+
+- **API integration groups:** `DynamicForm` renders them and sends the form key as `form`; on a
+  hand-placed `ApiIntegrationGroup` pass `formKey`. The Engine runs the service only when it is in
+  a published version of that form (else 403 `FORM_ACTION_NOT_ON_FORM`), so two forms on one
+  collection cannot call each other's services. A service's `{ "$error": { "message", "field" } }`
+  is shown under that field.
+- **`revision-history`** (`<RevisionHistory collection={c} itemId={id} />`): the record's change
+  history from `/api/revisions`.
+- **`export-button`** (`<ExportButton collection={c} fields={[...]} filter={...} formats={['csv','json']} />`):
+  `POST /api/utils/export/:collection` with the user's own read rights; the Engine writes an
+  `export` activity entry, and only the requester (and administrators) can read the file.
+- **`config-transfer`** (`<ConfigTransferPanel />`): the project's configuration revisions
+  (publish, download), import, dry run with the change plan and conflicts, apply, and import
+  state, over `/api/config-transfer`. Put it on an admin-only page; Studio has no such screen.
+  Publishing and reading revisions need the project administrator or the module access key
+  `config:transfer`; import, dry run and apply need the project administrator. Each is an
+  activity entry (`collection` `daas_config_transfer`).
+- **Reading history and the audit trail:** add the module access key `audit:read` to the
+  officer's policy (`{ "module_access": { "audit:read": true } }`) rather than hand-written
+  `read` grants on `daas_revisions` and `daas_activity`. It reads the history of records the user
+  may read, and activity of collections they may read (without IP and user agent).
 
 **Publishing permission by state.** On the Engine, publish the state rules and the new
 `fb_form_versions` row together with
