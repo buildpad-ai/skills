@@ -179,6 +179,7 @@ tenant id):
 | Apply | `POST /api/config-transfer/imported-revisions/{number}/apply` | Project administrator |
 | Poll a run (`plan.changes` per kind, conflicts) | `GET /api/config-transfer/import-runs/{run}` | Project administrator or `config:transfer` |
 | Import state | `GET /api/config-transfer/import-state` | Project administrator or `config:transfer` |
+| Adopt Id_Map entries (resolve `local_object` conflicts) | `POST /api/config-transfer/id-map` | Project administrator |
 
 - `config:transfer` is a module access key (`{ "module_access": { "config:transfer": true } }` on a
   policy); nobody holds it until an administrator adds it. Import, dry run and apply stay with the
@@ -187,7 +188,16 @@ tenant id):
   reports no change. A revision's `summary` counts `config_rows` when it carries any.
 - Each publish, import, dry run and apply is an activity entry:
   `GET /api/activity?filter[collection][_eq]=daas_config_transfer` (`action` `config_publish`,
-  `config_import`, `config_dry_run`, `config_apply`).
+  `config_import`, `config_dry_run`, `config_apply`, `config_id_map`). Publish and import
+  entries, a re-import included, carry the revision number as `item`. A holder of `audit:read`
+  reads these entries too.
+- A dry run reports a `local_object` conflict for an imported object that this project already
+  holds under another id, with the match in `id_map_proposals` (`source_id` → `target_id`).
+  Resolve it with `POST /api/config-transfer/id-map`
+  `{ "revision": 3, "entries": [{ "kind": "role", "source_id": "…", "target_id": "…" }] }`: a
+  `target_id` from the proposal adopts the existing object, a fresh UUID creates a new one. The
+  answer is the merged map; a contradiction with an existing entry is 409 and merges nothing; no
+  entries, an unknown kind or a source named twice is 400. Then repeat the dry run.
 - The screen is the stock `config-transfer` component (`ConfigTransferPanel`: revisions and
   publish, import, dry run, plan and conflicts, apply, import state). Put it on an admin-only page;
   do not build one, and do not look for one in the Studio.

@@ -208,7 +208,11 @@ tell the developer to update the forms module, and stop.
 - **Permission by state:** `StatePermissionsEditor` (the builder's permissions tab) maps workflow
   state × policy to view or edit. On publish, it writes status-filtered `read` and `update` rules
   through `/api/permissions`. It updates only the rules it wrote itself, and reports a
-  hand-written rule as a conflict.
+  hand-written rule as a conflict. Each cell also has a records scope: `all` (default), `own`
+  (records the user created, `user_created = $CURRENT_USER`) or `team` (the record's
+  `team_field` equals the user's `user_team_field`, both set on the form's workflow binding). A
+  scoped cell's rule is `{ _and: [{ status: { _in } }, <scope filter>] }`; a `team` cell with no
+  `team_field` grants nothing.
 - **Edit by rights:** `<DynamicForm itemId={itemId} access="auto" />` disables the fields the user
   may not write and hides those they may not read. The check only ever narrows: anything it
   cannot evaluate gives read-only.
@@ -218,8 +222,11 @@ tell the developer to update the forms module, and stop.
   `validation` rule (`emailValidationRule(field)`, `phoneValidationRule(field, pattern)`; pass
   `E164_PHONE_PATTERN` for strict international numbers).
 - **File limits:** a file field's `file_limits` (`accept` such as `image/*,.pdf`, `max_size` in
-  bytes, `max_files`) is checked before anything is uploaded (`checkFileLimits`). Who may open
-  the file follows the permission on the submission.
+  bytes, `max_files`) is checked before anything is uploaded (`checkFileLimits`). Publishing a
+  form version writes the builder's limits onto the file field's own options
+  (`withFieldFileLimits`: `file_limits` plus the browser spelling `accept`, `maxSize`,
+  `maxFiles`; other options kept; a field with no builder limits keeps its own), so every writer
+  meets them, not only the form. Who may open the file follows the permission on the submission.
 - **Standard submission collection:** create it with `submissionCollectionSpec()` (default
   `fb_submissions`: `fb_form_key`, `fb_form_version`, `submitter`, `submitting_org`,
   `submitted_at`, `priority`, `status`, `parent_collection`, `parent_id`, and one JSON column
@@ -298,11 +305,16 @@ do not hand-write a substitute):
   state, over `/api/config-transfer`. Put it on an admin-only page; Studio has no such screen.
   Publishing and reading revisions need the project administrator or the module access key
   `config:transfer`; import, dry run and apply need the project administrator. Each is an
-  activity entry (`collection` `daas_config_transfer`).
+  activity entry (`collection` `daas_config_transfer`). A dry run's `local_object` conflicts
+  (an object of the import that this project already holds under another id, such as a
+  re-import of the project's own revision) get a per-object choice in the panel: adopt the
+  existing object (the dry run's `id_map_proposals`) or create a new one. The panel sends the
+  choices to `POST /api/config-transfer/id-map` and repeats the dry run.
 - **Reading history and the audit trail:** add the module access key `audit:read` to the
   officer's policy (`{ "module_access": { "audit:read": true } }`) rather than hand-written
   `read` grants on `daas_revisions` and `daas_activity`. It reads the history of records the user
-  may read, and activity of collections they may read (without IP and user agent).
+  may read, and activity of collections they may read (without IP and user agent), plus the
+  `daas_config_transfer` entries.
 
 **Publishing permission by state.** On the Engine, publish the state rules and the new
 `fb_form_versions` row together with

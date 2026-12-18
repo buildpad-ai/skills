@@ -20,7 +20,7 @@ On an Engine project, the SG Enable gap fixes: the stock workflow inbox and its 
 state column, the form builder's server-side opt-ins, form-bound API integration groups, and stock
 components for history, export and configuration transfer. Install it with
 `npx skills add buildpad-ai/skills#v21.0.0`. The Engine side is in ledger entries 278 to 286 and
-296 to 303. It is a MAJOR release, because an existing file that a Supabase project's agent reads
+296 to 305. It is a MAJOR release, because an existing file that a Supabase project's agent reads
 changes (see **Supabase projects** below). No skill is added, removed or renamed, and the
 "Establish the backend first" procedure stays at version 1.
 
@@ -39,12 +39,19 @@ changes (see **Supabase projects** below). No skill is added, removed or renamed
   field); the stock `revision-history`, `export-button` and `config-transfer` components; the
   `audit:read` key for history and audit reads; and the project-level `/api/config-transfer`
   routes, where the `config:transfer` key publishes and reads and only the project administrator
-  imports, dry-runs and applies. For both kinds of project, the form elements gain the email and
-  phone format checks, file limits and the standard submission collection.
+  imports, dry-runs and applies. `ConfigTransferPanel` resolves a dry run's `local_object`
+  conflicts (adopt the existing object or create a new one) through the Engine's
+  `POST /api/config-transfer/id-map` (ledger 305), and `audit:read` also reads the
+  `daas_config_transfer` activity entries. For both kinds of project, the form elements gain the
+  email and phone format checks, file limits and the standard submission collection;
+  `StatePermissionsEditor` cells take a records scope (`all`, `own`, `team`); and publishing a
+  form version writes the builder's file limits onto the field's own options.
 - **`hooks-extensions`:** `POST /api/utils/export/:collection` writes an `export` activity entry
   and its file is readable only by its requester and administrators. Engine text only.
-- **`daas-platform`:** the API reference lists the config-transfer routes and the `audit:read`
-  key. Engine text only.
+- **`daas-platform`:** the API reference lists the config-transfer routes (the Id_Map adoption
+  route included), the `audit:read` key and its `daas_config_transfer` reads, and the
+  `managed_set` that `GET /api/permissions` answers on a managed set's rules (ledger 304).
+  Engine text only.
 
 ### Supabase projects
 
@@ -52,7 +59,10 @@ This file changes, with its reason:
 
 - `create-form-builder/SKILL.md` (text): the Versions, Drafts, Print View and Permission by State
   section adds the email and phone format checks on form elements, file limits and the standard
-  submission collection, from the `@buildpad/ui-forms` release that exports them.
+  submission collection, from the `@buildpad/ui-forms` release that exports them. It also says
+  that a permission-by-state cell takes a records scope (`all`, `own`, `team`) and that publishing
+  a form version writes the builder's file limits onto the file field's options, as that release
+  does.
 
 ## v20.1.0
 

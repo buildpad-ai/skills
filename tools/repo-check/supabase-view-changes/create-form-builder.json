@@ -20,7 +20,7 @@
   {
     "path": "create-form-builder/SKILL.md",
     "kind": "text",
-    "reason": "A new section, Versions, Drafts, Print View and Permission by State: publishing form versions, drafts, the read-only and print views, permission by workflow state, edit by rights, the form elements (with the email and phone format checks), file limits and the standard submission collection, from the @buildpad/ui-forms release that exports them.",
+    "reason": "A new section, Versions, Drafts, Print View and Permission by State: publishing form versions, drafts, the read-only and print views, permission by workflow state, edit by rights, the form elements (with the email and phone format checks), file limits and the standard submission collection, from the @buildpad/ui-forms release that exports them; a permission-by-state cell's records scope (all, own, team) and publish writing the builder's file limits onto the field options.",
     "release": "v21.0.0"
   }
 ]
