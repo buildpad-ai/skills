@@ -543,6 +543,12 @@ assignment, which is the workflow-to-collection binding. The routes, MCP tools, 
 an end-to-end application-review example (timers, a remark on Return, an inbox screen) are in
 [Engine workflow operations](references/engine-workflow-operations.instructions.md).
 
+A case worker's search across several form collections (`POST /api/search/items`, each source
+read with the caller's own rights, permission by state included), child cases that point at a
+parent case through an `immutable` field, and a lookup button that calls a `form_action` custom
+service are in the `create-form-builder` skill's
+[Engine form integrations](../create-form-builder/references/engine-form-integrations.instructions.md).
+
 <!-- /buildpad-backend -->
 ## Common Patterns
 
@@ -564,5 +570,5 @@ import { useVersions, useWorkflowVersioning } from "@/lib/buildpad/hooks";
 - [Workflow versioning](references/workflow-versioning.instructions.md)
 - [Workflow components](references/workflow-components.instructions.md)
 <!-- buildpad-backend: engine -->
-- [Engine workflow operations](references/engine-workflow-operations.instructions.md) — versions, remark, commands for me, team, assignee and inbox, timers, item rights
+- [Engine workflow operations](references/engine-workflow-operations.instructions.md) — versions, remark, commands for me, team, assignee and inbox, timers, item rights, permission by state as a managed set, server-side field validation
 <!-- /buildpad-backend -->

@@ -212,9 +212,20 @@ tell the developer to update the forms module, and stop.
 - **Edit by rights:** `<DynamicForm itemId={itemId} access="auto" />` disables the fields the user
   may not write and hides those they may not read. The check only ever narrows: anything it
   cannot evaluate gives read-only.
-- **Form elements:** the field `kind`s `decimal`, `phone`, `repeater`, `instruction` and
-  `divider` need no new column (`createFormElement(kind, field, { label })` from
-  `@/lib/buildpad/utils`).
+- **Form elements:** the field `kind`s `decimal`, `email`, `phone`, `repeater`, `instruction`
+  and `divider` need no new column (`createFormElement(kind, field, { label })` from
+  `@/lib/buildpad/utils`). An `email` or `phone` element carries its format check as its
+  `validation` rule (`emailValidationRule(field)`, `phoneValidationRule(field, pattern)`; pass
+  `E164_PHONE_PATTERN` for strict international numbers).
+- **File limits:** a file field's `file_limits` (`accept` such as `image/*,.pdf`, `max_size` in
+  bytes, `max_files`) is checked before anything is uploaded (`checkFileLimits`). Who may open
+  the file follows the permission on the submission.
+- **Standard submission collection:** create it with `submissionCollectionSpec()` (default
+  `fb_submissions`: `fb_form_key`, `fb_form_version`, `submitter`, `submitting_org`,
+  `submitted_at`, `priority`, `status`, `parent_collection`, `parent_id`, and one JSON column
+  `extras`), with `formVersionsCollectionSpec()` and `submissionDraftsCollectionSpec()`, or let
+  `ensureFormCollections` create the missing ones. Several forms share one submission
+  collection; `fb_form_key` tells them apart.
 
 <!-- buildpad-backend: engine -->
 On an Engine project, give `access="auto"` the Engine's own decision for the record:
@@ -237,9 +248,32 @@ including the row filter that permission by state writes.
 
 The answer's `version` is the record's version. To refuse a save that would overwrite someone
 else's change, send it as `If-Match` on `PATCH /api/items/:collection/:id`: a stale version is
-refused with 409 `VERSION_CONFLICT`. The Engine does not yet enforce a field's `required` or
-`validation` on writes, so keep the form's own validation. The workflow side (commands, remark,
-inbox) is in the [create-workflow](../create-workflow/SKILL.md) skill.
+refused with 409 `VERSION_CONFLICT`.
+
+**Server-side validation.** Set `enforce_field_validation: true` on the submission collection's
+meta (not on `fb_submission_drafts`: drafts are partly filled on purpose). The Engine then checks
+every field's `required` and `validation` on create and update, and refuses with 400
+`FIELD_VALIDATION_FAILED`, naming each failing field in `extensions.fields`. Keep the form's own
+validation for quick feedback, and show the server's errors next to their fields with
+`fieldValidationErrors(err)`.
+
+**Publishing permission by state.** On the Engine, publish the state rules and the new
+`fb_form_versions` row together with
+`POST /api/permissions/sets/form:<form key>/apply` (`{ rules, item, dry_run }`, administrators
+only): one transaction replaces every rule of the set and creates the version, and any failure
+leaves both unchanged. Do not write these rules one by one through `/api/permissions`. The rule
+shapes, the dry run and the answer are in
+[Engine workflow operations](../create-workflow/references/engine-workflow-operations.instructions.md#permission-by-state-published-as-one-unit).
+
+On an Engine project forms also offer searchable fields (one indexed column with the same key in
+every form, `fb_searchable_fields`), search across submission collections
+(`POST /api/search/items`), parent and child forms (an `immutable` parent field), API integration
+fields that call a `form_action` custom service (`POST /api/form-actions/:service_name`), and
+carrying the `fb_*` configuration rows in revisions (`config_collection`). Each is in
+[Engine form integrations](references/engine-form-integrations.instructions.md).
+
+The workflow side (commands, remark, inbox) is in the
+[create-workflow](../create-workflow/SKILL.md) skill.
 <!-- /buildpad-backend -->
 ## See It Live
 
