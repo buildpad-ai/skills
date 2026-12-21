@@ -64,6 +64,22 @@ This file changes, with its reason:
   a form version writes the builder's file limits onto the file field's options, as that release
   does.
 
+## v20.2.0
+
+On an Engine project, a hook can ask what OTHER users hold, and who holds a module key at a node.
+Install it with `npx skills add buildpad-ai/skills#v20.2.0`. It is a MINOR release: only text for
+Engine projects changes. No skill is added, removed or renamed, and the "Establish the backend first"
+procedure stays at version 1.
+
+- **`hooks-extensions`:** documents `services.rights.userKeys(userId, resourceUri?)` and
+  `services.rights.holders(moduleKey, resourceUri?, { limit })` (Engine ledger entry 307,
+  `hook-user-rights`): another user's effective policies and module keys, and the active users who
+  hold a key at a node, resolved like `context.accountability` with root and ancestor grants. Covers
+  the scope rule (the hook's tenant; the node, its ancestors or beneath it, not a sibling branch), the
+  bounds (limit 100, max 500; refused over 1000 candidates) and a BD/SA notification example. Says
+  again not to read `daas_user_roles` / `daas_access` / `daas_policies` from a hook.
+- **`grant-module-access`:** points a hook that must find other key holders to `services.rights`.
+
 ## v20.1.0
 
 On an Engine project, a hook can check the caller's rights without reading the access tables. Install
