@@ -64,6 +64,8 @@ The code is the body of an async function in strict mode, so `await` works at th
 | `services.mail()` | `{ send, verify }` | Mail through the Engine's SMTP settings |
 | `services.mail(options)` | `{ success, ... }` | Send one email |
 | `await services.custom(name, [opts])` | Custom service object | Load an active custom service |
+| `services.rights.userKeys(userId, [resourceUri])` | `{ user, resourceUri, active, admin, policies, moduleKeys }` or `null` | Another user's effective rights at a node (Engine entry 307) |
+| `services.rights.holders(moduleKey, [resourceUri], [{ limit }])` | `{ data: [{ id, email, first_name, last_name }], truncated }` | Active users holding a module key at a node; limit 100 (max 500), throws over 1000 candidates (Engine entry 307) |
 | `services.cron.trigger(idOrName)` | history id string | Run a cron job now |
 | `services.cron.list([status])` | Cron jobs | List cron jobs, without code |
 | `services.cron.get(idOrName)` | Cron job | Get one cron job, without code |
