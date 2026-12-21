@@ -363,6 +363,39 @@ return payload;
 - They are resolved only when a hook runs, once per emission. Custom services (`services.custom`) do not get them; pass them in from the hook.
 - On an older Engine both are `undefined`: write `(a.moduleKeys || [])` if the hook must run on both.
 
+**Other users' rights — `services.rights`** (Engine ledger entry 307, `hook-user-rights`; after 1.1.0-dev.6.4). `context.accountability` answers for the caller only. To ask about **other** users — "does user A hold key X here?", "who holds key X here?" (e.g. notify every BD/SA of a region) — use:
+
+| Call | Returns |
+| --- | --- |
+| `services.rights.userKeys(userId, resourceUri?)` | `{ user, resourceUri, active, admin, policies, moduleKeys }`, or `null` if the tenant has no such user |
+| `services.rights.holders(moduleKey, resourceUri?, { limit? })` | `{ data: [{ id, email, first_name, last_name }], truncated }` |
+
+- Resolved by the enforcer exactly as `context.accountability` is (root and ancestor grants, direct, public and global grants). Inactive or suspended users hold nothing (`active: false`) and are never holders. An administrator is a holder only if its policies carry the key.
+- `resourceUri` defaults to `context.resourceUri`. It must be in the hook's tenant (else 403 `RIGHTS_FORBIDDEN_SCOPE`) and name a node (else 400 `RIGHTS_UNKNOWN_SCOPE`). A hook standing at a node may ask about that node, its ancestors (the region, the root) or nodes beneath it — not a sibling branch (403). Cron (no node) may ask anywhere in its tenant.
+- `limit` defaults to 100, max 500; `truncated: true` when there were more. More than 1000 candidate users throws `RIGHTS_TOO_MANY_CANDIDATES` (422): resolve such recipient lists in a worker. Only the four fields are returned.
+- Available in hooks, cron jobs and custom services; never over HTTP. On an older Engine `services.rights` is `undefined`.
+- Do **not** answer this by reading `daas_user_roles` / `daas_access` / `daas_policies` from the hook: the root rows are invisible to a hook's scoped reads, and `{ elevated: true }` does not lift the node boundary.
+
+```javascript
+// action on cpg_campaigns.items.update — notify the region's BD/SA when a campaign completes
+if (meta.payload?.status === 'completed') {
+  const region = context.resourceUri.split('/').slice(0, -1).join('/'); // the Project's parent node
+  const seen = new Set();
+  for (const key of ['cpg:bd', 'cpg:sa']) {
+    const { data } = await services.rights.holders(key, region, { limit: 200 });
+    for (const u of data) {
+      if (seen.has(u.id) || !u.email) continue;
+      seen.add(u.id);
+      services.mail({ to: u.email, subject: 'Campaign completed', text: `Campaign ${meta.keys} completed.` });
+    }
+  }
+}
+
+// one specific user
+const r = await services.rights.userKeys(approverId);
+const canApprove = !!r && r.active && (r.admin || r.moduleKeys.includes('cpg:campaign_approve'));
+```
+
 **Filter hooks — additional variables:**
 
 | Variable  | Type   | Description                                                    |
