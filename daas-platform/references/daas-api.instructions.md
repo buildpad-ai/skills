@@ -1093,6 +1093,23 @@ On an Engine project these routes are served as well. Each one is opt-in, and th
 | POST | `/api/workflow-calendars/preview` | Due date as the timers compute it |
 | GET | `/api/permissions/me/:collection/:id` | The user's read, update and delete access and per-field rights on one record, with its `version` |
 | PATCH | `/api/items/:collection/:id` with `If-Match` | Refused with 409 `VERSION_CONFLICT` when the record changed since the `ETag` was read |
+| POST | `/api/permissions/sets/:set_key/apply` | Replace a managed permission set (`{rules, item, dry_run}`) and create `item` in one transaction (administrators) |
+| GET | `/api/permissions/sets/:set_key` | The rules of a managed permission set |
+| GET | `/api/permissions` | Each rule a managed set owns carries `managed_set` (such as `form:<key>`); an ordinary rule has none. Change those rules through the set, not one by one |
+| POST, PATCH | `/api/items/:collection[/:id]` | On a collection with `enforce_field_validation: true`, refused with 400 `FIELD_VALIDATION_FAILED` naming each failing field (`extensions.fields[{field, rule, message}]`) |
+
+### Form Integrations
+
+On an Engine project these routes and meta flags are served as well. The `create-form-builder`
+skill's reference `engine-form-integrations` describes them with examples.
+
+| Method | Endpoint or flag | Description |
+| ------ | ---------------- | ----------- |
+| POST | `/api/search/items` | `{sources (1–16), filter, fields, sort, limit ≤ 200, offset}` over several collections, each read with the caller's rights; `meta.skipped` names the sources the caller cannot read |
+| POST | `/api/form-actions/:service_name` | `{collection, values, item_id?}` → `{values}` from an active custom service whose top-level `form_action` is `true` (set with `PATCH /api/services/:id` `{form_action: true}`); 404 `FORM_ACTION_NOT_FOUND`, 502 `FORM_ACTION_FAILED` |
+| — | field meta `type_locked: true` | A type change through the schema API is refused with 409 `FIELD_TYPE_LOCKED` |
+| — | field meta `immutable: true` | Set on create; an update that changes it is refused with 400 `FIELD_IMMUTABLE`, administrators too |
+| — | collection meta `config_collection: true`, `config_key` | The revision document carries the collection's rows, keyed by `config_key` (a column, or an array of columns) |
 
 <!-- /buildpad-backend -->
 ### Runtime Extensions
@@ -1266,6 +1283,33 @@ See the [create-service skill](../../create-service/SKILL.md). Cron jobs, custom
 | GET    | `/api/logs`                  | Recent server log entries                    |
 | GET    | `/api/logs/stream`           | Stream server log entries                    |
 | DELETE | `/api/logs`                  | Clear the server log buffer (admin)          |
+
+On the Engine, reading `/api/revisions` and `/api/activity` needs a `read` grant on
+`daas_revisions` / `daas_activity`, or the module access key `audit:read` on the user's policy
+(`{ "module_access": { "audit:read": true } }`; preferred). A holder reads the revisions of items
+they may read, the activity of collections they may read, and the `daas_config_transfer`
+entries (no `ip` or `user_agent`).
+`POST /api/utils/export/:collection` writes an `export` activity entry, and its file is readable
+only by its requester and administrators.
+
+### Configuration export and import (Engine)
+
+| Method | Endpoint | Who |
+| ------ | -------- | --- |
+| POST | `/api/config-transfer/revisions` | Project administrator or `config:transfer` key: publish this project's configuration |
+| GET | `/api/config-transfer/revisions[/{number}]` | Administrator or `config:transfer`: list / read (the export document) |
+| POST | `/api/config-transfer/imported-revisions` | Project administrator: import a document |
+| GET | `/api/config-transfer/imported-revisions[/{number}]` | Administrator or `config:transfer` |
+| POST | `/api/config-transfer/imported-revisions/{number}/dry-run` | Project administrator |
+| POST | `/api/config-transfer/imported-revisions/{number}/apply` | Project administrator |
+| GET | `/api/config-transfer/import-runs/{run}` | Administrator or `config:transfer`: poll a run and its plan |
+| GET | `/api/config-transfer/import-state` | Administrator or `config:transfer` |
+| POST | `/api/config-transfer/id-map` | Project administrator: adopt Id_Map entries `{revision?, entries:[{kind, source_id, target_id}]}` to resolve a dry run's `local_object` conflicts (409 on a contradiction) |
+
+Each publish, import, dry run, apply and Id_Map adoption is an activity entry with `collection`
+`daas_config_transfer` (publish and import carry the revision as `item`); an `audit:read` holder
+can read them. The screen is the stock UI component `config-transfer`; the Studio has
+none. Details: the `create-form-builder` skill's Engine form integrations.
 
 ### Settings
 

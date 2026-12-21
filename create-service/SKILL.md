@@ -307,6 +307,8 @@ On an Engine project stored code (hooks, cron jobs, custom services) runs in the
 > You must access them via `context.*` or destructure `const { services } = context;`.
 
 > **Background user context:** When a custom service is called from a cron job, `context.accountability.user` is the Engine's system account (`00000000-0000-0000-0000-000000000000`), which holds the Administrator policy. From a hook it is the user whose request fired the hook. `services.custom(name, { elevated: true })` makes the service's calls pass every permission check while every audit row still names the caller. `readByQuery()` returns `Item[]` directly — do not destructure with `const { data } = ...`.
+
+> **Form actions:** a service whose top-level `form_action` field is `true` (the Studio's "Form action" switch, or `PATCH /api/services/:id` with `{ "form_action": true }`; not a `meta` key) can be called by a form's API integration field through `POST /api/form-actions/:service_name`. It must export `call(values, ctx)` with `ctx` = `{ user, collection, item_id }`, runs with the caller's rights, and its returned object fills the form. Keep credentials in `context.env`. The contract and an example are in the `create-form-builder` skill's [Engine form integrations](../create-form-builder/references/engine-form-integrations.instructions.md).
 <!-- /buildpad-backend -->
 
 ## Using Services in Extensions

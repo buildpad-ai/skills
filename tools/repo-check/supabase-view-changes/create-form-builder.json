@@ -22,5 +22,11 @@
     "kind": "text",
     "reason": "A new section, Versions, Drafts, Print View and Permission by State: publishing form versions, drafts, the read-only and print views, permission by workflow state, edit by rights and the form elements, from the @buildpad/ui-forms release that exports them.",
     "release": "v20.0.0"
+  },
+  {
+    "path": "create-form-builder/SKILL.md",
+    "kind": "text",
+    "reason": "The Versions, Drafts, Print View and Permission by State section adds the email and phone format checks on form elements, file limits and the standard submission collection; a permission-by-state cell takes a records scope (all, own, team), and publishing a form version writes the builder's file limits onto the file field's options.",
+    "release": "v21.0.0"
   }
 ]

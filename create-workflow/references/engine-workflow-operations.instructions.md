@@ -1,6 +1,6 @@
 ---
 name: Engine Workflow Operations
-description: Engine projects only — published workflow versions, remark-required commands, commands for the current user, owning team with assignee and inbox, state timers and their events, working calendars, transactional state write-back, and per-record rights, with an end-to-end application-review example.
+description: Engine projects only — published workflow versions, remark-required commands, commands for the current user, owning team with assignee and inbox, state timers and their events, working calendars, transactional state write-back, per-record rights, permission by state as a managed permission set, and server-side field validation, with an end-to-end application-review example.
 applyTo: "**/*.{ts,tsx,json}"
 ---
 
@@ -127,7 +127,9 @@ GET /api/workflow-instances/:id/commands
 ] }
 ```
 
-This uses the same permission check as the transition, so show exactly these buttons. Do not
+This uses the same permission check as the transition, so show exactly these buttons. With
+`?include_unavailable=true` it lists every command of the current state, each with `available` and
+a `reason` (`not_permitted` or `next_state_missing`), to explain a missing button. Do not
 work the list out in the browser from the definition and the user's policies.
 
 ```http
@@ -157,6 +159,16 @@ transition then writes that field in the same transaction as the instance and it
 
 Without `state_field`, the write-back stays best effort, as before.
 
+Naming `state_field` also makes the Engine the column's only writer:
+
+- The `POST /api/items/:collection` answer already carries the initial state in the column.
+- A PATCH by a caller who is not an administrator that sends the column is refused with 403
+  `WORKFLOW_STATE_FIELD_PROTECTED`, whatever the role's update grant says; only a transition moves
+  the state. You do not have to take the column out of each role's update fields (doing so is
+  harmless). Do not put the state column in a form as an editable field.
+- On an Engine that predates this (a PATCH of the column succeeds), take the column out of every
+  role's `update` fields instead.
+
 ## Team, assignee and inbox
 
 | Route | Who may call it |
@@ -182,6 +194,11 @@ Things to know:
 
 MCP: `daas_workflow_inbox` (`view`, `fields`, …) and `daas_workflow_assignee` (`action`: `claim`,
 `release`, `assign` or `reassign`).
+
+In the application, use the stock `WorkflowInbox` (`fields`, `showFilters`, `enableBulkReassign`)
+and the `useWorkflowInstances()` hooks `claimInstance`, `releaseInstance`, `assignInstance` and
+`reassignInstances`, as step 7 of the example below shows. Do not call these routes with `fetch`
+from a page.
 
 ## Timers and their events
 
@@ -216,7 +233,7 @@ await services.mail.send({
 // workflow.transition payload
 { "instance_id": "…", "workflow": "…", "collection": "cls_applications", "item_id": "…", "version_key": null,
   "command": "reject", "from_state": "submitted", "to_state": "rejected", "terminated": true,
-  "history_id": "…", "transitioned_by": "…", "state_written_in_transaction": true }
+  "definition_version": 3, "history_id": "…", "transitioned_by": "…", "state_written_in_transaction": true }
 ```
 
 **Working calendars.** `/api/workflow-calendars` (administrators only) holds
@@ -251,7 +268,72 @@ other:
   with 409 `VERSION_CONFLICT`. Read the record again and show the change.
 - Single-item GET and PATCH return an `ETag`.
 
+For a list of records, ask once: `GET /api/permissions/me/:collection?ids=a,b,c` (1 to 100 ids)
+answers `{ "data": { "<id>": <rights> } }`, instead of one call per row (which can hit 429).
+
 MCP: `daas_item_rights`, and `daas_update_item` with `if_match`.
+
+## Permission by state, published as one unit
+
+Permission by state is a set of ordinary permission rules: one `read` (and one `update` where a
+state is editable) per policy, each filtered on the record's state column. On an Engine project,
+publish them as a **managed permission set** so that the rules and the form version change
+together or not at all:
+
+```http
+POST /api/permissions/sets/form:visit_request/apply
+{
+  "rules": [
+    { "policy": "<officer policy id>", "collection": "fb_submissions", "action": "read",
+      "permissions": { "_and": [ { "fb_form_key": { "_eq": "visit_request" } },
+                                 { "status": { "_in": ["submitted", "in_review"] } } ] },
+      "fields": ["*"], "validation": null, "presets": null },
+    { "policy": "<officer policy id>", "collection": "fb_submissions", "action": "update",
+      "permissions": { "_and": [ { "fb_form_key": { "_eq": "visit_request" } },
+                                 { "status": { "_eq": "in_review" } } ] },
+      "fields": ["*"], "validation": null, "presets": null }
+  ],
+  "item": { "collection": "fb_form_versions", "data": { "form_key": "visit_request", "version": 4, "…": "…" } },
+  "dry_run": false
+}
+```
+
+```json
+{ "data": { "set_key": "form:visit_request", "removed": 2, "created": ["…", "…"], "item": { "id": "…" } } }
+```
+
+- In one transaction the Engine deletes every rule tagged with the set key, inserts the given
+  rules with that tag, and creates `item` (if given) through the normal item create with the
+  caller's rights. Any failure rolls all of it back, so never write these rules one by one through
+  `/api/permissions`.
+- Only a host or tenant administrator may apply a set. The key matches
+  `^[a-z0-9][a-z0-9:_.-]{0,127}$`; use `form:<form key>`.
+- `dry_run: true` answers the same counts and writes nothing: show it before publishing.
+- Rules made through the ordinary `/api/permissions` routes are never touched, and a managed rule
+  keeps its tag through transport (Move, Promote). `GET /api/permissions/sets/:set_key` lists the
+  set's rules; the Studio shows them read-only with a **Managed** badge.
+- The model is permissive: a state that grants nothing gives no access, and there is no deny
+  rule. Keep the form key in every filter when several forms share one submission collection.
+
+## Server-side field validation
+
+A collection opts in with `enforce_field_validation: true` on its meta (the Studio's collection
+settings switch; off by default, so existing projects are unchanged). Then every item create and
+update is checked against each field's `required` and `validation` (`validation_message` is the
+text). On an update only the fields the payload sends are checked: `required` fails only when the
+field is sent empty, and a clause naming an unsent field passes, so check the whole record on the
+client when a rule spans fields. A refusal names every failing field:
+
+```json
+400 { "errors": [ { "message": "…", "extensions": {
+  "code": "FIELD_VALIDATION_FAILED",
+  "fields": [ { "field": "email", "rule": "validation", "message": "Enter a valid email" },
+              { "field": "applicant_name", "rule": "required", "message": "…" } ] } } ] }
+```
+
+Turn it on for the submission collection, not for `fb_submission_drafts`: a draft is partly
+filled on purpose. Show the errors next to their fields with `fieldValidationErrors(err)` from
+`@buildpad/utils`.
 
 ## End to end: an application review
 
@@ -278,62 +360,47 @@ an application with a required remark, and each officer works from an inbox.
 6. **Events.** Add an action hook on `workflow.due_soon` and `workflow.overdue` that notifies the
    assignee (or the team when nobody has claimed the application). Do not add a cron job: the
    Engine created **Workflow timers** at step 4.
-7. **Inbox screen.**
+7. **Inbox screen.** Use the stock inbox, never a hand-built table. Add the routes with
+   `npx @buildpad/cli add workflows-routes` (it writes `app/[lang]/(authenticated)/workflow-inbox/`
+   and `workflow-inbox/[id]/`, where a row opens the stock instance detail with Claim, Release and
+   Assign), or place the component in a page of your own:
 
 ```tsx
 // app/[lang]/(authenticated)/inbox/page.tsx
 'use client';
-import { useEffect, useState } from 'react';
-import { Badge, Button, Group, SegmentedControl, Table, Text } from '@mantine/core';
-
-type Entry = {
-  id: string; current_state: string; item_id: string; due_at: string | null; assignee: string | null;
-  workflow: { id: string; name: string }; item: { title?: string; applicant_name?: string } | null;
-};
+import { useLocaleRouter } from '@/lib/i18n/navigation';
+import { WorkflowInbox } from '@/components/ui/workflow-management';
 
 export default function InboxPage() {
-  const [view, setView] = useState<'mine' | 'team'>('mine');
-  const [rows, setRows] = useState<Entry[]>([]);
-
-  async function load() {
-    const res = await fetch(`/api/workflow-inbox?view=${view}&fields=title,applicant_name&limit=50`);
-    setRows(res.ok ? (await res.json()).data : []);
-  }
-  useEffect(() => { load(); }, [view]);
-
-  async function claim(id: string) {
-    const res = await fetch(`/api/workflow-instances/${id}/claim`, { method: 'POST' });
-    if (res.status === 409) alert('Someone else has just claimed it.');
-    await load();
-  }
-
+  const router = useLocaleRouter();
   return (
-    <>
-      <Group justify="space-between" mb="md">
-        <Text fw={600}>Inbox</Text>
-        <SegmentedControl value={view} onChange={(v) => setView(v as 'mine' | 'team')}
-          data={[{ value: 'mine', label: 'My work' }, { value: 'team', label: 'My teams' }]} />
-      </Group>
-      <Table>
-        <Table.Thead><Table.Tr><Table.Th>Due</Table.Th><Table.Th>Application</Table.Th><Table.Th>State</Table.Th><Table.Th /></Table.Tr></Table.Thead>
-        <Table.Tbody>
-          {rows.map((r) => {
-            const overdue = r.due_at !== null && new Date(r.due_at) < new Date();
-            return (
-              <Table.Tr key={r.id}>
-                <Table.Td>{r.due_at ? new Date(r.due_at).toLocaleDateString() : '—'} {overdue && <Badge color="red">Overdue</Badge>}</Table.Td>
-                <Table.Td>{r.item ? `${r.item.title} · ${r.item.applicant_name}` : r.item_id}</Table.Td>
-                <Table.Td><Badge>{r.current_state}</Badge></Table.Td>
-                <Table.Td>{r.assignee === null && <Button size="xs" onClick={() => claim(r.id)}>Claim</Button>}</Table.Td>
-              </Table.Tr>
-            );
-          })}
-        </Table.Tbody>
-      </Table>
-    </>
+    <WorkflowInbox
+      fields={['title', 'applicant_name']}
+      fieldLabels={{ title: 'Application', applicant_name: 'Applicant' }}
+      showFilters
+      enableBulkReassign
+      onOpenInstance={(entry) => router.push(`/workflow-inbox/${entry.id}`)}
+    />
   );
 }
 ```
+
+   `WorkflowInbox` props:
+
+   | Prop | What it does |
+   |---|---|
+   | `fields`, `fieldLabels` | Record columns, read with the user's own grant (`item`); headers default to the field name |
+   | `showFilters` | State, workflow and collection filters (default off) |
+   | `state`, `workflowId`, `collection` | Fixed filters, or the initial values when `showFilters` is on |
+   | `enableBulkReassign` | Row selection and a Reassign dialog: the selected rows (one assign each) or "All matching" (the Engine's bulk reassign) |
+   | `currentUserId` | Marks "you" in the Assignee column and shows Release. Default: the signed-in user from the `DaaSProvider` session; pass it only to override |
+   | `onOpenInstance` | Called when a row is opened; without it rows do not open |
+
+   For a button of your own, use the hooks of `useWorkflowInstances()` from
+   `@/lib/buildpad/hooks` instead of `fetch`: `claimInstance(id)`, `releaseInstance(id)`,
+   `assignInstance(id, userId | null)` and `reassignInstances(filter, userId | null)` (`filter`:
+   `{ assignee, role, scope, state, workflow }`; answers `{ reassigned, unchanged, skipped }`),
+   and `fetchInbox(...)` for the list. A 409 on claim means someone else took it first: reload.
 
 8. **Case screen.** Load `GET /api/workflow-instances/:id/commands` and show one button for each
    command. When `remark_required` is true, open a dialog that refuses an empty remark. Then post
@@ -346,4 +413,7 @@ export default function InboxPage() {
    - Run `return` without a remark: 400. Run it with one: 200, and the remark is in the history.
    - With `POST /api/workflows/timers/run` (or the MCP tool `daas_run_workflow_timers`) as an
      administrator, check that the hook received `workflow.due_soon` or `workflow.overdue` once:
-     a second run must publish nothing.
+     a second run must publish nothing. To test one instance without waiting for its due date,
+     an administrator calls `POST /api/workflows/timers/advance` with
+     `{ "instance": "<id>", "event": "due_soon" | "overdue" | "inactive" }`, which publishes that
+     event now.

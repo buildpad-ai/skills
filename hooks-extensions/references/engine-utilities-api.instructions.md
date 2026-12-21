@@ -327,6 +327,8 @@ Store an export as a file in the Engine's file library. Any user with `read` on 
 
 The file is a record in `daas_files`: show it to a user through a signed URL from `/api/files/signed-url`. An export with no rows is refused with `400`.
 
+**Audit and visibility.** In the same transaction the Engine writes an activity entry: `action` `export`, the `collection`, the caller (`user_id`), IP and user agent, and in `comment` the JSON `{ "file", "format", "rows", "filter", "fields", "sort" }`. Find them with `GET /api/activity?filter[action][_eq]=export&filter[collection][_eq]=<collection>`. The stored file is its requester's: someone else who is not an administrator cannot read it on any route (`/api/files`, the asset, signed URLs), whatever their `daas_files` rule. To let an auditor read the export entries, add the module access key `audit:read` to their policy instead of a `read` grant on `daas_activity`. In an application use the stock `export-button` component (`ExportButton`) rather than a hand-written call.
+
 ---
 
 ## Data Import
