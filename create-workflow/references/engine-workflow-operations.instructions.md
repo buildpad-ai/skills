@@ -222,7 +222,7 @@ it:
 const e = meta.payload[0];
 // { instance_id, workflow, collection, item_id, version_key, definition_version, state, due_at, inactive_at }
 const app = await services.items(e.collection).readOne(e.item_id, { fields: ['title', 'applicant_name'] });
-await services.mail.send({
+await services.mail().send({
   to: 'case-officers@example.org',
   subject: 'Overdue: ' + app.title,
   text: app.applicant_name + "'s application has been in " + e.state + ' since before ' + e.due_at + '.',

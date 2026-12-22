@@ -14,6 +14,21 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v21.1.0
+
+On an Engine project, `services.mail` takes the full set of mail options. Install it with
+`npx skills add buildpad-ai/skills#v21.1.0`. It is a MINOR release: only text for Engine projects
+changes. No skill is added, removed or renamed, and the "Establish the backend first" procedure
+stays at version 1.
+
+- **`hooks-extensions`:** the Engine services reference documents `from`, `cc`, `bcc`, `headers`
+  and `attachments` (with `cid` for inline images; `path` and `href` refused; 10 MiB in all) for
+  Engine 1.1.0-dev.7 or later, which an older Engine silently drops.
+- **`migrate-to-engine`:** such mail moves as it is; the signed-URL workaround for `cid:` images is
+  only for an older Engine.
+- **`create-cron`, `daas-platform`, `add-microapp`:** the Engine runtime table names the new options.
+- **`create-workflow`:** the overdue example calls `services.mail().send`.
+
 ## v21.0.0
 
 On an Engine project, the SG Enable gap fixes: the stock workflow inbox and its hooks, a protected

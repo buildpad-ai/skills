@@ -159,6 +159,10 @@ The `rule` of each finding, what it means, and what replaces it.
   `deleteMany(keys)`.
 - In update and delete hooks the ids are `meta.keys` (an array); `meta.key` is set on create only.
 - `services.mail(...)` does not throw when mail cannot be sent: check `success`.
+- Mail options `from`, `cc`, `bcc`, `headers` and `attachments` (inline images with `cid`) are kept as
+  they are on Engine 1.1.0-dev.7 or later. An older Engine silently drops them; only there, serve an
+  inline image through a signed-URL route of the application instead of `cid:`. An attachment's
+  `path` or `href` is refused: read the bytes and pass `content` as base64.
 - A filter hook refuses a write with `throw new HookError(message, status, code)`.
 - `console` is not in scope in a custom service body; `Intl` is not in the runtime.
 - The services' write methods are `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`
