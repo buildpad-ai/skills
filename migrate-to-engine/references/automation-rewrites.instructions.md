@@ -256,7 +256,7 @@ for (const article of articles) {
   a read without `limit` returns 25 rows, and `limit` is capped at 1000.
 - A filter reaches one relation deep; read the related collection first for anything deeper.
 - Mail with `from`, `cc`, `bcc`, `headers` or `attachments` (inline `cid:` images too) moves as it
-  is to Engine 1.1.0-dev.7 or later. An older Engine silently drops those options; only there,
+  is to Engine 1.1.0-dev.6.6 or later. An older Engine silently drops those options; only there,
   replace `cid:` with a URL to a route of the application that serves the image from a signed
   link. Rewrite an attachment's `path` or `href` (refused on the Engine) into `content` with
   `encoding: 'base64'`; the attachments may hold at most 10 MiB in all.

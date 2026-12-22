@@ -213,8 +213,8 @@ const result = await services.mail().send({
 });
 ```
 
-`from`, `cc`, `bcc`, `headers` and `attachments` need Engine 1.1.0-dev.7 or later; an older Engine
-silently drops them and sends the rest. On those versions show an image through a URL the
+`from`, `cc`, `bcc`, `headers` and `attachments` need Engine 1.1.0-dev.6.6 or later (the SG Enable development builds
+1.1.0-dev.7 to 1.1.0-dev.15 do not have them); an older Engine silently drops them and sends the rest. On those versions show an image through a URL the
 application serves (for example a route that answers a signed link) instead of `cid:`.
 
 - `from` takes any address; it is not checked against the SMTP account, so the mail server may refuse or rewrite it.

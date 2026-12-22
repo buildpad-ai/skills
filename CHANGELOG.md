@@ -14,6 +14,18 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v21.2.0
+
+The Engine version that brings the full `services.mail` options is named correctly. Install it with
+`npx skills add buildpad-ai/skills#v21.2.0`. It is a MINOR release: only text for Engine projects
+changes. No skill is added, removed or renamed, and the "Establish the backend first" procedure
+stays at version 1.
+
+- **`hooks-extensions`, `migrate-to-engine`, `create-cron`, `daas-platform`, `add-microapp`:**
+  `from`, `cc`, `bcc`, `headers` and `attachments` need Engine 1.1.0-dev.6.6 or later, not
+  1.1.0-dev.7 as v21.1.0 said. The SG Enable development builds 1.1.0-dev.7 to 1.1.0-dev.15 do
+  not have them.
+
 ## v21.1.0
 
 On an Engine project, `services.mail` takes the full set of mail options. Install it with
