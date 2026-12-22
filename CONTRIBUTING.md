@@ -167,7 +167,7 @@ What stored code (hooks, cron jobs, custom services) has on the Engine, from the
 | Query keys | `fields`, `filter`, `sort`, `limit`, `page`, `offset`, `search`; any other key is refused | Drop the key |
 | Schema services | Read only: `readAll`, `readOne` | Change structure through ES-8 |
 | `services.files` | Metadata only: `readByQuery`, `readOne` | Bytes through the application and `/api/files` |
-| `services.mail` | Options `to`, `subject`, `html`, `text`, `replyTo`; returns `{ success, ... }`, does not throw (§6) | Check `success` |
+| `services.mail` | Options `to`, `subject`, `html`, `text`, `replyTo`; from Engine 1.1.0-dev.7 also `from`, `cc`, `bcc`, `headers` and `attachments` (inline with `cid`; no `path`); returns `{ success, ... }`, does not throw (§6) | Check `success` |
 | `services.env` | Empty unless the operator names keys (`RUNTIME_ENV_WHITELIST_<SCOPE>`, `RUNTIME_ENV_WHITELIST_GLOBAL`) (§7) | Ask the operator to name the key; never assume one |
 | `services.fetch` | Only hosts in `EXTENSION_ALLOWED_DOMAINS`; empty list allows loopback only | Ask the operator to allow the host |
 | `fetch`, `process`, `require`, `import`, `setTimeout`, `setInterval`, `eval`, `Function` | Do not exist (§1) | `services.fetch`; no timers |

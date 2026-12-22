@@ -276,7 +276,7 @@ What stored code (hooks, cron jobs, custom services) has on the Engine, from the
 | Query keys | `fields`, `filter`, `sort`, `limit`, `page`, `offset`, `search`; any other key is refused | Drop the key |
 | Schema services | Read only: `readAll`, `readOne` | Change structure through the Engine's API or its MCP tools |
 | `services.files` | Metadata only: `readByQuery`, `readOne` | Bytes through the application and `/api/files` |
-| `services.mail` | Options `to`, `subject`, `html`, `text`, `replyTo`; returns `{ success, ... }`, does not throw (§6) | Check `success` |
+| `services.mail` | Options `to`, `subject`, `html`, `text`, `replyTo`; from Engine 1.1.0-dev.7 also `from`, `cc`, `bcc`, `headers` and `attachments` (inline with `cid`; no `path`); returns `{ success, ... }`, does not throw (§6) | Check `success` |
 | `services.env` | Empty unless the project's Environment Variables name keys (`RUNTIME_ENV_WHITELIST_<SCOPE>`, `RUNTIME_ENV_WHITELIST_GLOBAL`) (§7) | Tell the user to name the key in the project's **Environment Variables** (Engine list) and apply it; never assume one |
 | `services.fetch` | Only hosts in `EXTENSION_ALLOWED_DOMAINS`; empty list allows loopback only | Tell the user to add the host to `EXTENSION_ALLOWED_DOMAINS` in the project's **Environment Variables** and apply it |
 | `fetch`, `process`, `require`, `import`, `setTimeout`, `setInterval`, `eval`, `Function` | Do not exist (§1) | `services.fetch`; no timers |

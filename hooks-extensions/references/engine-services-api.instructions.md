@@ -200,12 +200,26 @@ const result = await services.mail().send({
   to: 'recipient@example.com',         // string or string[] (required)
   subject: 'Order Confirmation',        // string (required)
   text: 'Your order has been shipped.', // Plain-text body
-  html: '<h1>Order Shipped</h1>',       // HTML body
+  html: '<h1>Order Shipped</h1><img src="cid:logo">', // HTML body
   replyTo: 'support@example.com',       // string (optional)
+  from: 'Shop <noreply@shop.example>',  // string, bare or `Name <addr>`; overrides the SMTP settings' sender
+  cc: 'manager@example.com',            // string or string[]
+  bcc: ['audit@example.com'],           // string or string[]; never appears in the headers
+  headers: { 'X-Campaign-Id': 'c-42' }, // Record<string, string>
+  attachments: [
+    { filename: 'invoice.pdf', content: pdfBase64, encoding: 'base64', contentType: 'application/pdf' },
+    { filename: 'logo.png', content: logoBase64, encoding: 'base64', contentType: 'image/png', cid: 'logo' }, // inline
+  ],
 });
 ```
 
-The Engine reads only `to`, `subject`, `text`, `html` and `replyTo`; `cc`, `bcc`, `from` and `attachments` are not sent.
+`from`, `cc`, `bcc`, `headers` and `attachments` need Engine 1.1.0-dev.7 or later; an older Engine
+silently drops them and sends the rest. On those versions show an image through a URL the
+application serves (for example a route that answers a signed link) instead of `cid:`.
+
+- `from` takes any address; it is not checked against the SMTP account, so the mail server may refuse or rewrite it.
+- `headers`: a name or value holding CR or LF throws, and so does a reserved name: `From`, `To`, `Cc`, `Bcc`, `Subject`, `Reply-To`, `Message-ID`, `MIME-Version`, `Content-Type`, `Content-Transfer-Encoding`, `Content-Disposition`, `Date`. Use the options instead.
+- `attachments`: each is `{ filename?, content, encoding?, contentType?, cid? }`. `content` is a string, read as `encoding` (`'base64'` or `'utf8'`, default `'utf8'`). `path` and `href` are refused (they throw): read the bytes yourself and pass them as base64. The decoded attachments together may hold at most 10 MiB. With `cid` the attachment is an inline part, shown where the HTML says `<img src="cid:<cid>">`.
 
 **Returns:**
 
@@ -214,7 +228,7 @@ The Engine reads only `to`, `subject`, `text`, `html` and `replyTo`; `cc`, `bcc`
 { success: false, error: '<the settings message>' }  // the Engine could not send
 ```
 
-**Failure is a value, not a throw**, when the Engine cannot send (mail switched off, no host, the server refused). A wrong call — no recipient, an option that is not a string, a value holding a line break — **throws** `400 INVALID_PAYLOAD`. Check `success`.
+**Failure is a value, not a throw**, when the Engine cannot send (mail switched off, no host, the server refused). A wrong call — no recipient, an option that is not a string, a value holding a line break, a reserved or broken header, an attachment with `path` or `href`, attachments over 10 MiB — **throws** `400 INVALID_PAYLOAD`. Check `success`.
 
 ### `verify()` — Test the SMTP Connection
 
