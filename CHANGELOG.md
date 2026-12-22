@@ -16,30 +16,23 @@ what a Supabase project's agent reads, with its reason.
 
 ## v21.2.0
 
-The Engine version that brings the full `services.mail` options is named correctly. Install it with
+On an Engine project, `services.mail` takes the full set of mail options. Install it with
 `npx skills add buildpad-ai/skills#v21.2.0`. It is a MINOR release: only text for Engine projects
 changes. No skill is added, removed or renamed, and the "Establish the backend first" procedure
-stays at version 1.
-
-- **`hooks-extensions`, `migrate-to-engine`, `create-cron`, `daas-platform`, `add-microapp`:**
-  `from`, `cc`, `bcc`, `headers` and `attachments` need Engine 1.1.0-dev.6.6 or later, not
-  1.1.0-dev.7 as v21.1.0 said. The SG Enable development builds 1.1.0-dev.7 to 1.1.0-dev.15 do
-  not have them.
-
-## v21.1.0
-
-On an Engine project, `services.mail` takes the full set of mail options. Install it with
-`npx skills add buildpad-ai/skills#v21.1.0`. It is a MINOR release: only text for Engine projects
-changes. No skill is added, removed or renamed, and the "Establish the backend first" procedure
-stays at version 1.
+stays at version 1. There is no release v21.1.0: its changes are in this one.
 
 - **`hooks-extensions`:** the Engine services reference documents `from`, `cc`, `bcc`, `headers`
-  and `attachments` (with `cid` for inline images; `path` and `href` refused; 10 MiB in all) for
-  Engine 1.1.0-dev.7 or later, which an older Engine silently drops.
+  and `attachments` (with `cid` for inline images; `path` and `href` refused; 10 MiB in all). They
+  need Engine 1.1.0-dev.6.6 or later. An older Engine silently drops them, and so do the SG Enable
+  development builds 1.1.0-dev.7 to 1.1.0-dev.15, which do not have them.
 - **`migrate-to-engine`:** such mail moves as it is; the signed-URL workaround for `cid:` images is
   only for an older Engine.
 - **`create-cron`, `daas-platform`, `add-microapp`:** the Engine runtime table names the new options.
 - **`create-workflow`:** the overdue example calls `services.mail().send`.
+
+### Supabase projects
+
+Nothing a Supabase project's agent reads changes: every changed text is for Engine projects only.
 
 ## v21.0.0
 
