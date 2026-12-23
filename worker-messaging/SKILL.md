@@ -221,7 +221,9 @@ main().catch((e) => { console.error(e); process.exit(1); });
 <!-- buildpad-backend: engine -->
 ### Reaching the data service from a worker
 
-On an Engine project a worker reaches the data API at `DAAS_URL`, the Engine_URL, and presents its own worker token, read from `DAAS_TOKEN`, as `Authorization: Bearer`; never the project's MCP token. The worker may create, read, update and delete the items of every collection a member creates, and may change no collection, field, relation, role, policy, permission, account or setting. Until the Engine accepts the worker token on its data API, a worker cannot reach the data API of an Engine project: tell the developer so and stop.
+On an Engine project a worker reaches the data API at `DAAS_URL`, the Engine_URL, and presents its own worker token, read from `DAAS_TOKEN`, as `Authorization: Bearer`; never the project's MCP token. The worker may create, read, update and delete the items of every collection a member creates, and may change no collection, field, relation, role, policy, permission, account or setting.
+
+The Platform writes `DAAS_TOKEN` as a data token. A token of the project's own must be written with `token_kind` `"data"` too, for an account that is not an administrator: a token saved without a kind is an `mcp` token, and the items routes answer it `401` `TOKEN_INVALID`. On that answer never fall back to signing in with an email and password: ask the developer for a data token. The [daas-platform skill](../daas-platform/SKILL.md) says how one is written.
 
 On an Engine project with Customer_Tenants a worker acts in the Blueprint only, with the project's own worker token; a worker that acts in a customer's tenant is not available. Work that must run in every customer runs as stored code (cron jobs, hooks) built in the Blueprint, which each customer receives as it receives the structure. Tell the developer so and stop: never give a worker a customer's credential or a host credential.
 

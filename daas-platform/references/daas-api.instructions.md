@@ -144,7 +144,7 @@ On an Engine project the data API's address is the Engine_URL, which both `NEXT_
 
 ## Authentication
 
-On an Engine project there is **one way to authenticate a data call**: the signed-in user's access token.
+On an Engine project a person's data call is authenticated by the signed-in user's access token. A program that runs with no user, such as a script, a server job or a worker, uses a **data token** instead (see [Static Token](#3-static-token-programs-with-no-user) below).
 
 On an Engine project every data call carries the signed-in user's access token as `Authorization: Bearer <access token>`, from the application's own server route or from the SDK. The Engine accepts no cookie session on its data API. The token in the project's MCP configuration is accepted only on the MCP endpoint `/api/mcp`: never send it, or any other administrator token, to the data API.
 
@@ -176,15 +176,42 @@ curl <Engine_URL>/api/items/articles \
 
 ### 2. Access Token on Every Data Call
 
-Every call to the data API carries `Authorization: Bearer <access token>`. The Engine accepts no cookie session and no static token: a token stored on a user record is not a credential its data API accepts. A call without a valid token is answered **401**:
+Every call to the data API carries `Authorization: Bearer <access token>`. The Engine accepts no cookie session. It accepts a static token only when that token was written as a data token, on the routes listed under [Static Token](#3-static-token-programs-with-no-user). A call without a valid token is answered **401**:
 
 | Code              | Meaning                                                    | What to do                       |
 | ----------------- | ---------------------------------------------------------- | -------------------------------- |
 | `UNAUTHENTICATED` | No `Authorization: Bearer` token was sent                  | Send the user's access token     |
 | `TOKEN_EXPIRED`   | The access token has expired                               | Refresh the session, then retry  |
-| `TOKEN_INVALID`   | The token does not verify, has been revoked, or is outdated | Sign the user in again          |
+| `TOKEN_INVALID`   | The token does not verify, has been revoked, or is outdated | Sign the user in again. For a static token, check its kind, account and route (below) |
 
-### 3. Multi-Factor Authentication
+### 3. Static Token (Programs With No User)
+
+A static token on an Engine project has a kind, set when the token is written:
+
+| Kind | Accepted on | Account |
+| ---- | ----------- | ------- |
+| `mcp` (the default) | The MCP endpoint `/api/mcp` only | Any |
+| `data` | `/api/mcp`, `/api/items/:collection` and `/api/items/:collection/:id`, `GET /api/users/me`, the file and folder routes (`/api/files`, `/api/files/:id`, `GET /api/files/signed-url`, `/api/folders`, `GET /api/folders/:id`) and `POST /api/workflow/transition` | Not an administrator |
+
+A data token acts as its account, with that account's own permissions, so give a script its own user with a role that holds only what the script needs. It does not expire. Keep it in a server environment variable, never in browser code.
+
+An administrator writes it in one of two ways:
+
+- **In the Studio** (0.3.10 or later): open the user, generate a token, choose **Data API** under **Use this token for**, copy the token and save. An older Studio always writes an `mcp` token.
+- **Through the API**, naming the kind beside the token. The administrator's access token only authorizes this one request; the program then sends the static token and needs no email or password.
+
+```bash
+curl -X PATCH "<Engine_URL>/api/items/daas_users/<user_id>" \
+  -H "Authorization: Bearer <administrator's access token>" \
+  -H "Content-Type: application/json" \
+  -d '{"token": "<long random string>", "token_kind": "data"}'
+```
+
+`PATCH /api/users/:id` writes no token. The kind of a saved token cannot be read back: when in doubt, write a new token.
+
+**When a static token is answered `401` `TOKEN_INVALID`**, do not fall back to signing in with an email and password. Check, in this order: the token was written with `token_kind` `"data"`; its account is active and is not an administrator; the route is in the table above. Then ask the developer for a data token.
+
+### 4. Multi-Factor Authentication
 
 On an Engine project multi-factor enrolment, challenge and verification are not served through the Supabase client. The Engine's own routes, each called with the user's session, are `POST /api/auth/mfa/enroll`, `GET /api/auth/mfa/factors`, `POST /api/auth/mfa/verify` and `POST /api/auth/mfa/unenroll`; a session that still needs its second factor is accepted elsewhere only after `POST /api/auth/mfa/verify`.
 

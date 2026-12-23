@@ -22,5 +22,11 @@
     "kind": "text",
     "reason": "Every page the Buildpad CLI scaffolds is under `app/[lang]/` since CLI 2.3: the authenticated route group is `app/[lang]/(authenticated)/`.",
     "release": "v12.0.0"
+  },
+  {
+    "path": "add-users/SKILL.md",
+    "kind": "text",
+    "reason": "Two Engine-project notes in shared text, on `UserDetail` and `TokenInput`, say that a static token has a kind (`mcp` or `data`) in place of saying it is an MCP credential only; what a Supabase project does is unchanged.",
+    "release": "unreleased"
   }
 ]
