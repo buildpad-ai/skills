@@ -204,8 +204,10 @@ On an Engine project the data API's address is the Engine_URL, which both `NEXT_
   On an Engine project every data call carries the signed-in user's access token as `Authorization: Bearer <access token>`, from the application's own server route or from the SDK. The Engine accepts no cookie session on its data API. The token in the project's MCP configuration is accepted only on the MCP endpoint `/api/mcp`: never send it, or any other administrator token, to the data API.
 - [ ] **4. Administrator code** (`service-role`, `auth-admin`). Remove every Supabase client built
   with the service-role key. Do administrator tasks in the Studio, or in a server route that
-  forwards a signed-in administrator's own access token. Static tokens on user records are not
-  accepted by the data API: give their holders a signed-in session instead.
+  forwards a signed-in administrator's own access token. Static tokens do not move:
+  give a program that used one a new token written with `token_kind` `"data"`, on an account that is
+  not an administrator ([daas-platform](../daas-platform/SKILL.md)). An administrator's static token
+  is never accepted by the data API: that code needs a signed-in administrator's session.
   On an Engine project an administrator creates every user who signs in with a password, through the Engine's user API (`POST /api/users` with an administrator's session) or the Studio's Users module, and gives the user a role in the project's tenant (`POST /api/users/:id/roles` with `role_id`, or the Users module). A user's first XAppHub sign-in creates that user's account, which holds no role until an administrator gives it one in the same way, unless a tenant administrator has named a starting role for the user's email domain (`PUT /api/auth/external-sign-in/default-role`, the `add-external-oauth` skill). An administrator resets a user's password, in the Studio's Users module.
   For admin pages in the app, see [add-users](../add-users/SKILL.md).
   **A session made on the server for a person from their id** (a magic link made with

@@ -899,7 +899,7 @@ On an Engine project the data API's address is the Engine_URL, which both `NEXT_
 
 On an Engine project every data call carries the signed-in user's access token as `Authorization: Bearer <access token>`, from the application's own server route or from the SDK. The Engine accepts no cookie session on its data API. The token in the project's MCP configuration is accepted only on the MCP endpoint `/api/mcp`: never send it, or any other administrator token, to the data API.
 
-On an Engine project `DaaSProvider` takes a session token: in the application, `getToken` returns the signed-in user's access token from the session; in Storybook and tests, `token` is the access token of a user signed in to the project. Never pass a static token: on an Engine project a static token is an MCP credential or an administrator token, and the data API refuses it. An access token expires; when the Engine answers `TOKEN_EXPIRED`, sign in again.
+On an Engine project `DaaSProvider` takes a session token: in the application, `getToken` returns the signed-in user's access token from the session; in Storybook and tests, `token` is the access token of a user signed in to the project. Never pass a static token: `DaaSProvider` runs in the browser, where a token that does not expire must not be, and it also calls routes that accept no static token. An access token expires; when the Engine answers `TOKEN_EXPIRED`, sign in again.
 
 ```tsx
 import { DaaSProvider } from "@/lib/buildpad/services";

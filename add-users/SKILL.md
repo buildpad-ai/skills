@@ -42,7 +42,7 @@ A ready-made access-control admin surface installed via the Buildpad CLI (Copy &
 Six screens ship together:
 
 - **`UsersManager`** — the `/users` list: search, role/status filters, pagination, permission-gated create/edit/delete.
-- **`UserDetail`** — the `/users/[id]` page: profile fields, password rules, role assignment, API token generation/management (on an Engine project a static token is an MCP credential only), and a Policies tab.
+- **`UserDetail`** — the `/users/[id]` page: profile fields, password rules, role assignment, API token generation/management (on an Engine project a static token has a kind, `mcp` or `data`: see `TokenInput` below), and a Policies tab.
 - **`RolesManager`** — the `/roles` list with member counts.
 - **`RoleDetail`** — the `/roles/[id]` page: icon, parent role hierarchy, scope-assignment rules, plus Users and Policies tabs.
 - **`PoliciesManager`** — the `/policies` list with user/role attachment counts.
@@ -155,7 +155,7 @@ The roles and policies pages follow the identical pattern: `RolesManager`/`RoleD
 
 ### Supporting components (reuse anywhere)
 
-`SystemPermissions` (per-collection CRUD-S matrix), `PermissionDetailModal` (tabbed custom-permission editor), `TokenInput` (static token with client-side generation; on an Engine project a static token is an MCP credential only: the Engine accepts it on its MCP endpoint `/api/mcp`, never on the data API), `SelectIcon`/`IconDisplay`, and the shared list chrome (`SearchInput`, `ListFooter`, `ListEmptyState`, `RowActionsMenu`).
+`SystemPermissions` (per-collection CRUD-S matrix), `PermissionDetailModal` (tabbed custom-permission editor), `TokenInput` (static token with client-side generation; on an Engine project a token saved without `token_kind` is an `mcp` token, accepted on the MCP endpoint `/api/mcp` only; a token for the data API is saved with `token_kind` `"data"` beside `token`, for an account that is not an administrator), `SelectIcon`/`IconDisplay`, and the shared list chrome (`SearchInput`, `ListFooter`, `ListEmptyState`, `RowActionsMenu`).
 
 ## The Data Layer (reuse anywhere)
 

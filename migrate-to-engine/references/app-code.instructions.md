@@ -161,7 +161,8 @@ The Engine answers `{ data }` (and `meta` for a list) or `{ errors: [...] }`. It
 items a request. Remove `credentials: 'include'` from every data call, and send no `X-Tenant-Id`
 after sign-in: a request with a session takes its tenant from the session. A scoped collection takes
 `X-Resource-Uri` (see [manage-scope](../../manage-scope/SKILL.md)). A static token on a user record
-is not a credential the data API accepts.
+is accepted on the items routes only when it was written with `token_kind` `"data"`, for an account that
+is not an administrator (see [daas-platform](../../daas-platform/SKILL.md)).
 
 ## 4. Administrator code
 
