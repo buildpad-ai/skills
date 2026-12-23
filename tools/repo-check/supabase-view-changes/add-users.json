@@ -27,6 +27,6 @@
     "path": "add-users/SKILL.md",
     "kind": "text",
     "reason": "Two Engine-project notes in shared text, on `UserDetail` and `TokenInput`, say that a static token has a kind (`mcp` or `data`) in place of saying it is an MCP credential only; what a Supabase project does is unchanged.",
-    "release": "unreleased"
+    "release": "v22.0.0"
   }
 ]
