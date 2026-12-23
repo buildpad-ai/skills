@@ -14,6 +14,41 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v22.0.0
+
+On an Engine project, a program that runs with no user (a script, a server job or a worker) calls
+the data API with a static token of the kind `data`. Install it with
+`npx skills add buildpad-ai/skills#v22.0.0`. It is a MAJOR release, because an existing file that a
+Supabase project's agent reads changes (see **Supabase projects** below). No skill is added,
+removed or renamed, and the "Establish the backend first" procedure stays at version 1.
+
+Several skills said that the Engine's data API accepts no static token, so an agent whose worker got
+401 `TOKEN_INVALID` fell back to signing in with an email and password. A static token has a kind:
+`mcp`, the default, is accepted on `/api/mcp` only; `data`, for an account that is not an
+administrator, is also accepted on the item, file and folder routes, `GET /api/users/me` and
+`POST /api/workflow/transition`.
+
+- **`daas-platform`:** the API reference gains "Static Token (Programs With No User)": the two kinds
+  and the routes each works on, how an administrator writes a data token (in the Studio 0.3.10 or
+  later, or with `token_kind` `"data"` through the API), and what to check on 401 `TOKEN_INVALID`
+  instead of falling back to a password. Engine text only.
+- **`worker-messaging`:** a worker reaches the data API with `DAAS_TOKEN`, which the Platform writes
+  as a data token; the statement that a worker cannot reach it is removed (ES-14n becomes ES-14m).
+  Engine text only.
+- **`migrate-to-engine`:** static tokens do not move; a program that used one gets a new data token,
+  and code that used an administrator's token needs a signed-in administrator's session.
+- **`add-users`:** the notes on `UserDetail` and `TokenInput` name the two kinds.
+- **`add-buildpad`:** why `DaaSProvider` never takes a static token: it runs in the browser, and it
+  calls routes that accept none. Engine text only.
+
+### Supabase projects
+
+This file changes, with its reason:
+
+- `add-users/SKILL.md` (text): two Engine-project notes in shared text, on `UserDetail` and
+  `TokenInput`, say that a static token has a kind (`mcp` or `data`) in place of saying it is an MCP
+  credential only; what a Supabase project does is unchanged.
+
 ## v21.2.0
 
 On an Engine project, `services.mail` takes the full set of mail options. Install it with
