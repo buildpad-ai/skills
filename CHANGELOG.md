@@ -14,6 +14,36 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v23.0.0
+
+On an Engine project, the application can call server code of its own by name: an endpoint extension
+at `POST /api/endpoints/:name`. Install it with `npx skills add buildpad-ai/skills#v23.0.0`. It is a
+MAJOR release, because the `description` of `hooks-extensions`, which a Supabase project's agent
+reads, changes (see **Supabase projects** below). No skill is added, removed or renamed, and the
+"Establish the backend first" procedure stays at version 1.
+
+Endpoint extensions and `updateWhere` need Engine 1.1.0-dev.17 or later. On 1.1.0-dev.17 itself only
+the REST API creates an endpoint; the Engine's MCP tool `extensions` and the Studio's form offer it
+in later releases, and the skill says how to check.
+
+- **`hooks-extensions`:** a new Engine-only guide, `engine-endpoints`: when an endpoint is the right
+  tool, how to create and call one, its answers, errors and limits, public endpoints, and a checkout
+  in one transaction. The Engine services reference documents `services.items(c).updateWhere(filter,
+  data)`, which writes each matching row under its lock with the filter checked again.
+- **`atomic-writes`:** the same transaction can stand in an endpoint extension, without a request
+  collection.
+- **`create-cron`, `daas-platform`, `add-microapp`:** the Engine runtime table names `updateWhere`,
+  and an endpoint extension in place of `/api/ext/*`; the API reference of `daas-platform` lists the
+  route.
+
+### Supabase projects
+
+This file changes, with its reason:
+
+- `hooks-extensions/SKILL.md` (description): the description names endpoint extensions, marked as
+  Engine projects only, so that an agent finds the skill when it needs its own HTTP endpoint; what a
+  Supabase project does is unchanged.
+
 ## v22.0.0
 
 On an Engine project, a program that runs with no user (a script, a server job or a worker) calls
