@@ -1255,6 +1255,7 @@ export async function createItem<T>(
 | POST   | `/api/extensions/:id/activate`   | Set status to active (admin)        |
 | POST   | `/api/extensions/:id/deactivate` | Set status to inactive (admin)      |
 | POST   | `/api/extensions/:id/clone`      | Clone an extension (admin)          |
+| POST   | `/api/endpoints/:name`           | Run an endpoint extension as the caller (from Engine 1.1.0-dev.17) |
 
 On an Engine project there is no route that tests a hook's code: activate the hook and write a scratch item. See the [hooks-extensions skill](../../hooks-extensions/SKILL.md).
 

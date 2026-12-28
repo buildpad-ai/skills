@@ -143,6 +143,8 @@ client gets the `HookError`'s status and code (`409 SOLD_OUT`). A product id tha
 
 Create, activate and check the hook as the [hooks-extensions skill](../hooks-extensions/SKILL.md)
 says (`POST /api/extensions` with `"type": "filter"` and `"event": "checkout_requests.items.create"`).
+From Engine 1.1.0-dev.17 the same transaction can stand in an endpoint extension, which the app calls
+by name (`POST /api/endpoints/checkout`) without a request collection: see that skill.
 The options, the error codes, and the rules of `services.transaction` (one per run, savepoints,
 what other hooks see, when action hooks run): [Transactions](references/transactions.md).
 

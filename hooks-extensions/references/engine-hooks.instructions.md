@@ -47,6 +47,7 @@ On an Engine project stored code (hooks, cron jobs, custom services) runs in the
 The Engine provides an event-driven architecture for custom business logic:
 
 - **Event Hooks**: React to item operations (create, update, delete, read, query)
+- **Endpoint extensions** (from Engine 1.1.0-dev.17) are the same stored code called by name over HTTP, not fired by an event: see the [Engine endpoints guide](engine-endpoints.instructions.md)
 - **Runtime Extensions**: Hooks stored in `daas_extensions`, managed through `/api/extensions` (live in every process of the Engine as soon as a change is saved)
 
 ---

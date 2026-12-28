@@ -55,7 +55,7 @@ The code is the body of an async function in strict mode, so `await` works at th
 
 | Factory Call | Returns | Purpose |
 |---|---|---|
-| `services.items(collection, [opts])` | Items service | Nine read and write methods on one collection |
+| `services.items(collection, [opts])` | Items service | Nine read and write methods on one collection, and `updateWhere` from Engine 1.1.0-dev.17 |
 | `services.collections([opts])` | `readAll`, `readOne` | Read collection metadata |
 | `services.fields([opts])` | `readAll`, `readOne` | Read field definitions |
 | `services.relations([opts])` | `readAll`, `readOne` | Read relations |
@@ -123,12 +123,13 @@ const items = services.items('articles');
 | `createMany` | `(rows)` | The primary keys, in one transaction |
 | `updateOne` | `(key, data)` | The key written |
 | `updateMany` | `(keys, data)` | The keys written, one payload for all, in one transaction |
+| `updateWhere` | `(filter, data)` | From Engine 1.1.0-dev.17: the NUMBER of rows changed. Each matching row is written under its lock with the filter checked again, so `{ stock: { _gte: n } }` with `{ stock: { _dec: n } }` never oversells. Needs `read` and `update`; an empty filter is `400` |
 | `deleteOne` | `(key)` | The key removed |
 | `deleteMany` | `(keys)` | The keys removed, in one transaction |
 
 > **Important:** `readByQuery()` returns `Item[]` directly, **not** `{ data: Item[] }`. Do not destructure with `const { data } = await items.readByQuery(...)`.
 
-There is no count, aggregate, key-only, query-wide update, batch update with different data, or query-wide delete method. Read the keys with `readByQuery({ fields: ['id'], filter, limit })`, then call `updateMany` or `deleteMany`; loop over `updateOne` where each row gets different data.
+There is no count, aggregate, key-only, batch update with different data, or query-wide delete method, and before Engine 1.1.0-dev.17 no query-wide update. Read the keys with `readByQuery({ fields: ['id'], filter, limit })`, then call `updateMany` or `deleteMany`; loop over `updateOne` where each row gets different data.
 
 ### Query Object
 
@@ -487,7 +488,7 @@ A refused call throws an `Error` carrying `statusCode` and `code`, so `catch (e)
 | Read items from a collection | `services.items(coll)` | `readByQuery(query)` |
 | Create an item | `services.items(coll)` | `createOne(data)` |
 | Batch update items | `services.items(coll)` | `updateMany(keys, data)`, or a loop of `updateOne` |
-| Update items matching a filter | `services.items(coll)` | `readByQuery({ fields: ['id'], filter })`, then `updateMany(keys, data)` |
+| Update items matching a filter | `services.items(coll)` | `updateWhere(filter, data)` from Engine 1.1.0-dev.17; before it, `readByQuery({ fields: ['id'], filter })`, then `updateMany(keys, data)` |
 | Count or sum items | `services.items(coll)` | `readByQuery` with `limit` up to 1000, then count in code |
 | Send email notification | `services.mail()` | `send({ to, subject, text/html })`, then check `success` |
 | Upload or import a file | — | Not from stored code: the application and `/api/files` |
