@@ -1,6 +1,6 @@
 ---
 name: hooks-extensions
-description: DaaS runtime extensions (hooks) and utilities API reference. Covers filter hooks (validation, transformation before save), action hooks (audit logging, notifications after save), and utility endpoints. Use DaaS extensions instead of implementing backend logic in Next.js API routes. Automatically loaded as background context.
+description: DaaS runtime extensions (hooks) and utilities API reference. Covers filter hooks (validation, transformation before save), action hooks (audit logging, notifications after save), utility endpoints and, on Engine projects only, endpoint extensions (your own server code at POST /api/endpoints/:name, for example a checkout or a multi-step write in one transaction). Use DaaS extensions instead of implementing backend logic in Next.js API routes. Automatically loaded as background context.
 user-invokable: false
 ---
 
@@ -275,6 +275,9 @@ On an Engine project stored code (hooks, cron jobs, custom services) runs in the
 | -------- | ---------------- | ------------------------------------------------------ | ---------------- |
 | `filter` | Before operation | Validation, data transformation, auto-populate fields  | Yes — can reject |
 | `action` | After the commit | Audit logging, notifications, sync to external systems | No — its own run |
+| `endpoint` | When the app calls `POST /api/endpoints/:name` | A multi-step write or a rule the app asks for by name; from Engine 1.1.0-dev.17 | Yes — it is the request |
+
+`filter` and `action` are hooks: item events fire them. An `endpoint` has no event: see [Endpoint Extensions](#endpoint-extensions).
 
 ### Creating Extensions
 
@@ -309,11 +312,40 @@ curl -X POST "$ENGINE_URL/api/extensions/<extension-id>/activate" -H "Authorizat
 | `POST`   | `/api/extensions/:id/deactivate`  | Set status to inactive                   |
 | `POST`   | `/api/extensions/:id/clone`       | Copy (`{ "name": "<new name>" }` optional) |
 
-The fields are `name`, `description`, `event`, `type` (`filter` or `action`), `sort`, `code`, `status`, `timeout_ms` (default 5000) and `memory_limit_mb` (stored, not enforced). Code that does not compile is refused with `400` and nothing is stored. A change is live in every process of the Engine before the request answers.
+The fields are `name`, `description`, `event`, `type` (`filter`, `action` or, from Engine 1.1.0-dev.17, `endpoint`), `sort`, `code`, `status`, `timeout_ms` (default 5000) and `memory_limit_mb` (stored, not enforced). Code that does not compile is refused with `400` and nothing is stored. A change is live in every process of the Engine before the request answers.
 
 **There is no test route.** To check a hook: create it inactive, activate it, write a scratch item to the collection it handles (through the Items API or the Studio), read the answer and the hook's console lines in the Engine's log (`GET /api/logs`, for an administrator or a holder of `system:logs`), then delete the scratch item. Deactivate the hook at once if it refuses writes it should not.
 
 Full guide: [Engine hooks guide](references/engine-hooks.instructions.md).
+
+### Endpoint Extensions
+
+From Engine 1.1.0-dev.17 an extension of the type `endpoint` is server code the application calls by name at `POST /api/endpoints/:name`, with the signed-in user's access token. It runs in the same runtime as a hook, as the calling user. On an older Engine it is not available: a `create` is refused with `400`.
+
+| Need | Use |
+| --- | --- |
+| Validate or change every write to a collection, whoever writes | A `filter` hook |
+| React after a write (mail, audit, sync) | An `action` hook |
+| One operation the app asks for: several rows together, a rule with an answer (checkout, claim, approve) | An `endpoint` |
+| Code that hooks, cron jobs and endpoints share | A [custom service](../create-service/SKILL.md): it has no URL of its own (only a form action has one) |
+| One row, one condition (take one from stock) | A conditional PATCH, no stored code: the [atomic-writes skill](../atomic-writes/SKILL.md) |
+| npm packages, secrets of the application, streaming, file bytes, more than 60 seconds | An application route or a worker |
+
+```bash
+# Create it active: an omitted status is inactive, and an inactive endpoint answers 404
+curl -X POST "$ENGINE_URL/api/extensions" \
+  -H "Authorization: Bearer $ADMIN_ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "name": "order-summary", "type": "endpoint", "status": "active",
+        "code": "export default async ({ body, services }) => { const order = await services.items(\"orders\").readOne(body.order_id); return { order }; }" }'
+
+# Call it as the signed-in user; the answer is { "data": { "order": { ... } } }
+curl -X POST "$ENGINE_URL/api/endpoints/order-summary" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d '{ "order_id": "42" }'
+```
+
+Send no `event`. The `name` is the URL: lower-case letters, digits, `-` and `_`. On Engine 1.1.0-dev.17 itself only the REST API creates an endpoint: the MCP tool `extensions` and the Studio's form offer it in releases after 1.1.0-dev.17. Before using the tool, check that its `type` lists `endpoint`; if it does not, use the REST API.
+
+The handler, the answers and errors, a checkout in one transaction, `updateWhere`, and public endpoints: [Engine endpoints guide](references/engine-endpoints.instructions.md).
 
 ### Event Names
 
@@ -426,7 +458,7 @@ In action hooks, access event data via `meta`:
 
 | Member                              | Purpose                                                |
 | ----------------------------------- | ------------------------------------------------------ |
-| `services.items(coll, [opts])`      | Nine methods: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany` |
+| `services.items(coll, [opts])`      | Nine methods: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`; from Engine 1.1.0-dev.17 also `updateWhere(filter, data)` |
 | `services.collections([opts])`      | Read only: `readAll`, `readOne`                        |
 | `services.fields([opts])`           | Read only: `readAll`, `readOne`                        |
 | `services.relations([opts])`        | Read only: `readAll`, `readOne`                        |
@@ -466,7 +498,7 @@ What stored code has on the Engine, and what replaces what it lacks:
 |---|---|---|
 | The Supabase service in stored code (`services.supabase`) | Refused permanently: `501 RUNTIME_SUPABASE_UNAVAILABLE` | `services.items(collection)`, with `{ elevated: true }` where the hook or service must act as an administrator |
 | SQL functions, remote procedure calls and raw SQL from stored code | No path | `services.items` calls, or a custom service built on them |
-| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`; `readByQuery` returns the array itself | Read `result`, not `result.data`; read the keys first where a query-wide update or delete was used |
+| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, and from Engine 1.1.0-dev.17 `updateWhere`; `readByQuery` returns the array itself | Read `result`, not `result.data`; read the keys first where a query-wide update or delete was used |
 | Query keys | `fields`, `filter`, `sort`, `limit`, `page`, `offset`, `search`; any other key (`deep`, `aggregate`, `groupBy`) is refused. Without `limit` a read returns 25 rows; `limit` is capped at 1000 | Drop the key; set `limit` |
 | Filters across relations | One relation deep (`{ "comments.status": { _eq: "published" } }` or `{ comments: { _has: true } }`); a path through two relations, `_some` and `_none` are refused | Read the related collection first |
 | Schema services | Read only: `readAll`, `readOne` | Change structure through the Engine's API (see [create-collection](../create-collection/SKILL.md)) |
@@ -481,7 +513,7 @@ What stored code has on the Engine, and what replaces what it lacks:
 | Update and delete hook payloads | `meta.keys` (array); `meta.key` only on create | Use `meta.keys` |
 | Throwing from a filter hook | `new HookError(message, status, code)` is in scope | Unchanged |
 | A run's memory | `memory_limit_mb` is stored and shown but not enforced | Keep work small; `timeout_ms` is the only bound |
-| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services |
+| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services; for an HTTP endpoint of your own, from Engine 1.1.0-dev.17, an endpoint extension at `POST /api/endpoints/:name` (the `hooks-extensions` skill) |
 
 ### Correct Code Examples
 
@@ -538,6 +570,7 @@ The Engine's utility routes (`/api/utils/*`: hashing, random strings, manual sor
 ## References
 
 - [Engine hooks guide](references/engine-hooks.instructions.md)
+- [Engine endpoints guide](references/engine-endpoints.instructions.md) — endpoint extensions: your own server code at `POST /api/endpoints/:name`
 - [Engine services API](references/engine-services-api.instructions.md) — every built-in service and method on the Engine
 - [Engine utilities API](references/engine-utilities-api.instructions.md)
 <!-- /buildpad-backend -->

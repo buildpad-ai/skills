@@ -325,7 +325,7 @@ What a cron job's code has on the Engine, and what replaces what it lacks.
 |---|---|---|
 | The Supabase service in stored code (`services.supabase`) | Refused permanently: `501 RUNTIME_SUPABASE_UNAVAILABLE` | `services.items(collection)`, with `{ elevated: true }` where a hook or custom service must act as an administrator |
 | SQL functions, remote procedure calls and raw SQL from stored code | No path | `services.items` calls, or a custom service built on them |
-| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`; `readByQuery` returns the array itself | Read `result`, not `result.data`; loop over `updateOne`/`deleteOne` where a query-wide update or delete was used |
+| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, and from Engine 1.1.0-dev.17 `updateWhere`; `readByQuery` returns the array itself | Read `result`, not `result.data`; loop over `updateOne`/`deleteOne` where a query-wide update or delete was used |
 | Query keys | `fields`, `filter`, `sort`, `limit`, `page`, `offset`, `search`; any other key is refused. Without `limit` a read returns 25 rows; `limit` is capped at 1000 | Drop the key; set `limit` |
 | Filters across relations | One relation deep (`{ "comments.status": { _eq: "published" } }` or `{ comments: { _has: true } }`); a path through two relations, `_some` and `_none` are refused | Read the related collection first |
 | Schema services | Read only: `readAll`, `readOne` | Change structure through the Engine's API (see [create-collection](../create-collection/SKILL.md)) |
@@ -337,7 +337,7 @@ What a cron job's code has on the Engine, and what replaces what it lacks.
 | `Intl` (for example `Intl.NumberFormat`) | Not in the runtime's globals | Format numbers and dates by hand |
 | `console.table`, `console.trace` | Do not exist; `log`, `info`, `debug`, `warn`, `error` only | `console.log` |
 | A run's memory | `memory_limit_mb` is stored and shown but not enforced | Keep batches small; `timeout_ms` is the only bound |
-| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services |
+| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services; for an HTTP endpoint of your own, from Engine 1.1.0-dev.17, an endpoint extension at `POST /api/endpoints/:name` (the `hooks-extensions` skill) |
 
 ### Cron REST Routes
 

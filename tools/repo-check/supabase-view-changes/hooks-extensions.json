@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "path": "hooks-extensions/SKILL.md",
+    "kind": "description",
+    "reason": "The description names endpoint extensions, marked as Engine projects only, so that an agent finds the skill when it needs its own HTTP endpoint; what a Supabase project does is unchanged.",
+    "release": "unreleased"
+  }
+]

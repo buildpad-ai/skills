@@ -272,7 +272,7 @@ What stored code (hooks, cron jobs, custom services) has on the Engine, from the
 |---|---|---|
 | The Supabase service in stored code (`services.supabase`) | Refused permanently, 501 `RUNTIME_SUPABASE_UNAVAILABLE` (§2.4) | `services.items(collection)`, with `{ elevated: true }` where the job must act as an administrator |
 | SQL functions and raw SQL from stored code | No path (§2) | `services.items` calls, or a custom service |
-| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`; `readByQuery` returns the array itself (§2) | Read `result`, not `result.data` |
+| `services.items(c)` methods | Nine: `readByQuery`, `readOne`, `readMany`, `createOne`, `createMany`, `updateOne`, `updateMany`, `deleteOne`, `deleteMany`, and from Engine 1.1.0-dev.17 `updateWhere`; `readByQuery` returns the array itself (§2) | Read `result`, not `result.data` |
 | Query keys | `fields`, `filter`, `sort`, `limit`, `page`, `offset`, `search`; any other key is refused | Drop the key |
 | Schema services | Read only: `readAll`, `readOne` | Change structure through the Engine's API or its MCP tools |
 | `services.files` | Metadata only: `readByQuery`, `readOne` | Bytes through the application and `/api/files` |
@@ -285,7 +285,7 @@ What stored code (hooks, cron jobs, custom services) has on the Engine, from the
 | `console.table`, `console.trace` | Do not exist; `log`, `info`, `debug`, `warn`, `error` only (§4) | `console.log` |
 | Update and delete hook payloads | `meta.keys` (array); `meta.key` only on create (§5) | Use `meta.keys` |
 | Throwing from a filter hook | `new HookError(message, status, code)` is in scope | Unchanged |
-| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services |
+| Filesystem extensions, `/api/ext/*` endpoints | None | Stored hooks, cron jobs, custom services; for an HTTP endpoint of your own, from Engine 1.1.0-dev.17, an endpoint extension at `POST /api/endpoints/:name` (the `hooks-extensions` skill) |
 <!-- /buildpad-backend -->
 
 ## Typed Data Access
