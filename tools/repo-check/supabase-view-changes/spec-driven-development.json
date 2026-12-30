@@ -15,6 +15,6 @@
     "path": "spec-driven-development/SKILL.md",
     "kind": "text",
     "reason": "The design step names the two documents buildpad-spec-overview now also refreshes.",
-    "release": "unreleased"
+    "release": "v24.0.0"
   }
 ]

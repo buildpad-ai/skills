@@ -14,6 +14,42 @@ Versions follow these rules:
 From `v2.0.0` on, each section has a subsection **Supabase projects** that lists every change to
 what a Supabase project's agent reads, with its reason.
 
+## v24.0.0
+
+`buildpad-spec-overview` also explains, in plain words, what every table, column and part of a
+project is for. Install it with `npx skills add buildpad-ai/skills#v24.0.0`. It is a MAJOR release,
+because existing files that a Supabase project's agent reads change (see **Supabase projects**
+below). No skill is added, removed or renamed, and the "Establish the backend first" procedure stays
+at version 1.
+
+- **`buildpad-spec-overview`:** it writes two more files next to `.kiro/overview.md`, whose format is
+  unchanged:
+  - `.kiro/data-model.md`: the tables grouped by what people do, each column with what it holds and
+    why it is there, and two to four sample rows for each table.
+  - `.kiro/architecture.md`: each part with what it does and which parts it uses, and the main flows
+    step by step.
+
+  Sample rows are always made up, never copied from a database, a log, a test fixture or a spec, and
+  the value of a column that holds a secret is shown as `(hidden)`. Where no spec says why a column
+  exists, the skill writes `Not stated in the specs.` instead of guessing. A rerun keeps the text
+  people improved and changes only what the specs changed.
+- **`spec-driven-development`:** the design step says that `/buildpad-spec-overview` refreshes all
+  three files.
+
+An existing project gets the two files the next time `/buildpad-spec-overview` runs.
+
+### Supabase projects
+
+These files change, each with its reason:
+
+- `buildpad-spec-overview/SKILL.md` (text): the skill also writes `.kiro/data-model.md` and
+  `.kiro/architecture.md`; `.kiro/overview.md` is unchanged.
+- `buildpad-spec-overview/SKILL.md` (description): the description names the two new documents, so
+  that an agent also finds the skill when someone asks what a table, a column or a part of the system
+  is for.
+- `spec-driven-development/SKILL.md` (text): the design step names the two documents
+  `buildpad-spec-overview` now also refreshes.
+
 ## v23.0.0
 
 On an Engine project, the application can call server code of its own by name: an endpoint extension
