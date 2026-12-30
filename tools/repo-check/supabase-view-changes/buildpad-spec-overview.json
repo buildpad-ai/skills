@@ -4,5 +4,17 @@
     "kind": "new-file",
     "reason": "New skill buildpad-spec-overview: aggregate every spec in .kiro/specs/ into one .kiro/overview.md (milestones, architecture, data model, key decisions).",
     "release": "v16.0.0"
+  },
+  {
+    "path": "buildpad-spec-overview/SKILL.md",
+    "kind": "text",
+    "reason": "The skill also writes .kiro/data-model.md (every table and column explained, with made-up sample rows) and .kiro/architecture.md (every part and the main flows explained); .kiro/overview.md is unchanged.",
+    "release": "unreleased"
+  },
+  {
+    "path": "buildpad-spec-overview/SKILL.md",
+    "kind": "description",
+    "reason": "The description names the two new documents, so that an agent also finds the skill when someone asks what a table, a column or a part of the system is for.",
+    "release": "unreleased"
   }
 ]

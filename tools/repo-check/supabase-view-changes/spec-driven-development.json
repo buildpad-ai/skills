@@ -10,5 +10,11 @@
     "kind": "text",
     "reason": "The workflow list says to run buildpad-spec-overview after a design to refresh .kiro/overview.md.",
     "release": "v16.0.0"
+  },
+  {
+    "path": "spec-driven-development/SKILL.md",
+    "kind": "text",
+    "reason": "The design step names the two documents buildpad-spec-overview now also refreshes.",
+    "release": "unreleased"
   }
 ]
